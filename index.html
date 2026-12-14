@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Extension Review Desk — CWS Policy & Malware Auditor</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--bg:#e9edf3;--pn:#fff;--ink:#172033;--mu:#5b667a;--ln:#d3dae6;--critical:#c4203a;--high:#d9541e;--medium:#b7791f;--low:#2f6fd6;--ok:#1b7f5c;--ac:#243b7a}
+*{box-sizing:border-box;margin:0}
+body{font:14px/1.55 system-ui,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);padding-bottom:60px}
+h1,h2,.vt{font-family:'Iowan Old Style','Palatino Linotype',Georgia,serif}
+header{background:var(--pn);border-bottom:1px solid var(--ln);padding:14px 28px;display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+header h1{font-size:19px}header p{font-size:12px;color:var(--mu)}
+.pill{font-size:12px;font-weight:600;padding:4px 11px;border-radius:99px;border:1px solid var(--ln)}
+.pill.on{color:var(--ok);border-color:var(--ok)}
+main{max-width:1000px;margin:0 auto;padding:26px 18px}
+.dz{background:var(--pn);border:2px dashed #9aa7bf;border-radius:12px;padding:38px;text-align:center;cursor:pointer}
+.dz:hover,.dz.ov{border-color:var(--ac);background:#f3f6fd}.dz b{font:700 18px Georgia,serif}.dz p{color:var(--mu);margin-top:4px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+label{font-weight:600;font-size:13px;display:block;margin-bottom:5px}label small{font-weight:400;color:var(--mu)}
+textarea{width:100%;min-height:120px;padding:10px;border:1px solid var(--ln);border-radius:8px;font:inherit;resize:vertical}
+textarea:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.go{margin-top:18px;width:100%;padding:14px;border:0;border-radius:9px;background:var(--ac);color:#fff;font:700 15px inherit;cursor:pointer}
+.go:disabled{background:#a9b3c7;cursor:not-allowed}
+.btn{padding:7px 14px;border:1px solid var(--ln);background:var(--pn);border-radius:7px;cursor:pointer;font-weight:600;font-size:13px}
+.err{background:#fde8eb;color:var(--critical);padding:11px;border-radius:8px;margin-top:12px}
+.hide{display:none}
+.st{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:10px 14px;margin:8px auto;max-width:460px;color:var(--mu)}
+.st.on{color:var(--ink);border-color:var(--ac);font-weight:600}.st.ok{color:var(--ok)}
+.vd{background:var(--pn);border:1px solid var(--ln);border-left:8px solid var(--c);border-radius:10px;padding:22px 26px;margin-bottom:16px;box-shadow:0 1px 3px rgba(16,24,40,.08)}
+.vt{font-size:28px;font-weight:700;color:var(--c)}
+.scorebadge{display:inline-block;font:700 15px system-ui,sans-serif;color:#fff;padding:4px 13px;border-radius:999px;margin-left:14px;vertical-align:middle}
+.sub{color:var(--mu);font-size:13px;margin-top:4px}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--ln);margin:16px 0 8px}
+.bar i{display:block}.lg{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px}
+.lg span:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px}
+.note{font-size:12px;color:var(--mu);margin-top:12px;border-top:1px solid var(--ln);padding-top:10px}
+h2{font-size:19px;margin:26px 0 10px}
+.pol{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.pol div{background:var(--pn);border:1px solid var(--ln);border-top:4px solid var(--c);border-radius:8px;padding:10px 12px;transition:box-shadow .15s,transform .15s}
+.pol div:hover{box-shadow:0 3px 10px rgba(16,24,40,.1);transform:translateY(-1px)}
+.pol b{display:block;font-size:13px}.pol span{font-size:12px;color:var(--c);font-weight:700}
+.f{background:var(--pn);border:1px solid var(--ln);border-left:5px solid var(--c);border-radius:8px;margin-bottom:9px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.f summary{padding:11px 14px;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.f summary b{flex:1 1 100%}.tag{font-size:11.5px;font-weight:700;color:var(--c)}.loc,.cf{font-size:11.5px;color:var(--mu);font-family:ui-monospace,Consolas,monospace}
+.fb{padding:0 14px 14px}.fb p{margin-bottom:8px}.cap{font:600 11.5px ui-monospace,Consolas,monospace;color:var(--mu);margin:8px 0 3px}
+pre{background:#101626;color:#d6deef;border-radius:7px;overflow-x:auto;font:12px/1.6 ui-monospace,Consolas,monospace;padding:6px 0}
+pre span{display:block;padding:0 12px;white-space:pre}pre u{text-decoration:none;color:#6d7a96;display:inline-block;width:44px;user-select:none}
+pre .hit{background:#4a1a27;color:#fff;box-shadow:inset 3px 0 #ff5c7a}
+.ai{background:#eef2fb;border-radius:6px;padding:7px 10px;font-size:12.5px}
+.dis{opacity:.6}
+table{width:100%;border-collapse:collapse;background:var(--pn);border:1px solid var(--ln);border-radius:8px;font-size:13px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+td,th{padding:8px 12px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}th{background:#f3f5f9}
+td:first-child{font-family:ui-monospace,Consolas,monospace;font-weight:600}
+.prose{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:14px;white-space:pre-wrap}
+@media(max-width:700px){.cols{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.vd{animation:in .4s}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.fbk{margin:10px 0 0;display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mu)}
+/* ── report dashboard: sticky tab bar + one panel visible at a time ── */
+.tabbar{position:sticky;top:52px;z-index:4;display:flex;flex-wrap:wrap;gap:4px;background:var(--bg);padding:12px 0 0;margin:4px 0 0;border-bottom:2px solid var(--ln)}
+.tabbtn{display:flex;align-items:center;gap:7px;padding:10px 16px;border:0;background:transparent;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;cursor:pointer;font:600 13px inherit;color:var(--mu);transition:background .15s,color .15s}
+.tabbtn .ic{font-size:15px;line-height:1}
+.tabbtn:hover{background:#e4e9f2;color:var(--ink)}
+.tabbtn.active{color:var(--ink);background:var(--pn);border-bottom-color:var(--c,var(--ac));box-shadow:0 -1px 0 var(--ln) inset,1px 0 0 var(--ln),-1px 0 0 var(--ln)}
+.tabbtn .cnt{min-width:19px;text-align:center;display:inline-block;background:var(--c,var(--mu));color:#fff;border-radius:99px;padding:1px 7px;font-size:11px;font-weight:700}
+.tabbtn.active .cnt{background:var(--c,var(--ac))}
+.tabpanel{display:none}
+.tabpanel.active{display:block;animation:in .25s}
+.panelhead{display:flex;align-items:baseline;gap:10px;margin:22px 0 4px}
+.panelhead h2{margin:0}
+.subhead{font-size:15px;margin:24px 0 10px;color:var(--ink);font-weight:700}
+</style></head><body>
+<header><div><h1>Extension Review Desk</h1><p>Chrome Web Store policy &amp; malware audit — static analysis + on-device Gemini triage</p></div><span id="badge" class="pill">Checking Gemini…</span></header>
+<main>
+<section id="up">
+ <div class="dz" id="dz" tabindex="0"><input type="file" id="fi" accept=".crx,.zip" class="hide"><b>Drop a .crx or .zip extension package</b><p id="fn">or click to browse</p></div>
+ <div id="err" class="err hide"></div>
+ <div class="cols"><div><label for="desc">Store description <small>(checked against the permissions and against what the code actually does)</small></label><textarea id="desc"></textarea></div>
+ <div><label for="priv">Privacy policy <small>(optional — every external POST, WebSocket or beacon call must be disclosed here; local calls are exempt)</small></label><textarea id="priv"></textarea></div></div>
+ <button class="go" id="go" disabled>Audit extension</button>
+</section>
+<section id="an" class="hide" style="text-align:center;padding-top:40px"><h2>Auditing package…</h2><div id="steps"></div></section>
+<section id="rp" class="hide"></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SEV={critical:40,high:18,medium:6,low:1},CF={high:1,medium:.6,low:.25},ORD=['critical','high','medium','low'];
+const CAT={mal:'Malware',rhc:'Remotely hosted code',obf:'Obfuscation',udp:'User data & privacy',perm:'Permissions & manifest',spam:'Spam & deceptive behavior',imp:'Impersonation & keyword stuffing',ip:'Intellectual property'};
+const COL={critical:'#c4203a',high:'#d9541e',medium:'#b7791f',low:'#2f6fd6',ok:'#1b7f5c'};
+
+/* ── Detection rules: weak = noisy inside minified/vendor code, so confidence drops ── */
+const NEARNET=/fetch\s*\(|XMLHttpRequest|sendBeacon|sendMessage|postMessage|WebSocket|[.]send\s*\(|[.]post\s*\(/;
+const R=[
+{id:'roblox',cat:'mal',sev:'critical',policy:'Malware: cookie theft',title:'Roblox session cookie (.ROBLOSECURITY) access',why:'This cookie logs a user into Roblox. Reading it in an extension is a known account-takeover technique.',re:/\.ROBLOSECURITY/g},
+{id:'aikey',cat:'udp',sev:'medium',policy:'Malware: information theft (MALWARE_OTHER_INFORMATION_THEFT if sent out)',title:'AI API key in package',why:'A Gemini/OpenAI/Anthropic key is hard-coded or referenced. If harvested from the user and sent to a third party, this is information theft.',re:/AIzaSy[\w-]{33}|sk-(?:proj-|ant-api\d+-)[\w-]{20,}|\b(?:GEMINI|OPENAI|ANTHROPIC)_API_KEY\b/g},
+{id:'chess',cat:'mal',sev:'critical',policy:'Malware: chess auto-move',title:'Chess engine / auto-move automation',why:'Engine output (stockfish, bestmove) is wired to a chess site. Automated play is treated as malware.',re:/stockfish|\bbestmove\b|auto[_-]?move/gi,needs:c=>/chess\.com|lichess\.org/i.test(c.all)},
+{id:'miner',cat:'mal',sev:'critical',policy:'Prohibited: crypto mining',title:'Cryptocurrency miner signature',why:'Known in-browser mining library or pool reference.',re:/coinhive|coin-hive|cryptonight|cryptoloot|minero\.cc|CoinImp/gi},
+{id:'yt',cat:'mal',sev:'high',policy:'Prohibited: YouTube downloader',title:'Direct YouTube stream access',why:'Reads raw YouTube stream endpoints, which the YouTube downloader policy prohibits.',re:/get_video_info|googlevideo\.com|ytInitialPlayerResponse\.streamingData/g},
+{id:'proxy',disc:/proxy|vpn|unblock|privacy|region/i,cat:'mal',sev:'high',policy:'Malware: traffic interception',title:'Browser proxy settings overwritten',why:'chrome.proxy.settings.set reroutes all browsing through an attacker-controlled host if misused.',re:/chrome\.proxy\.settings\.set/g},
+{id:'wallet',cat:'mal',sev:'medium',policy:'Malware: clipboard hijack',title:'Hard-coded crypto wallet address near clipboard code',why:'Clipboard-swapping malware replaces copied addresses with the attacker’s wallet.',re:/\b(?:bc1[a-z0-9]{25,60}|0x[a-fA-F0-9]{40})\b/g,needs:c=>/clipboard|oncopy/i.test(c.all)},
+{id:'eval',cat:'rhc',sev:'high',policy:'RHC #6: dynamic code evaluation',title:'eval() / new Function()',why:'Executes strings as code. Allowed only in sandboxed pages, and a hard violation if the string comes from a remote source.',re:/(?<![.\w$])eval\s*\(|new\s+Function\s*\(/g,weak:1},
+{id:'rscript',cat:'rhc',sev:'critical',policy:'RHC #1: remote script',title:'Remote <script src> in an extension page',why:'Extension pages must not load JavaScript from the network.',re:/<script[^>]+src\s*=\s*["']?https?:\/\//gi,files:/\.html?$/},
+{id:'rimport',cat:'rhc',sev:'critical',policy:'RHC #1: remote script',title:'importScripts()/import() from a remote URL',why:'Loads executable code from a server the developer controls after review.',re:/(?:importScripts|import)\s*\(\s*['"`]https?:\/\//g},
+{id:'dscript',cat:'rhc',sev:'high',policy:'RHC #4: dynamic script element',title:'Dynamic <script> element creation',why:'Builds script tags at runtime, a common vehicle for remote code.',re:/createElement\s*\(\s*['"`]script['"`]\s*\)/g,weak:1},
+{id:'sdk',cat:'rhc',sev:'high',policy:'RHC #2: bundled SDK with remote fetch',title:'Bundled SDK that fetches remote workers/scripts',why:'SDKs such as Tesseract (workerPath), Mellowtel or Whatfix can pull code at runtime. Enforceable even when unused.',re:/workerPath\s*:|corePath\s*:|mellowtel|whatfix|worker\.min\.js|tesseract(?:\.min)?\.js|js\.stripe\.com\/v3/gi},
+{id:'ast',cat:'rhc',sev:'high',policy:'RHC #3: custom interpreter',title:'Custom JS/AST interpreter (Sval)',why:'An interpreter lets remote “data” act as code, bypassing the MV3 remote-code ban.',re:/\bSval\b|new\s+Interpreter\s*\(/g},
+{id:'dnrcsp',cat:'rhc',sev:'high',policy:'RHC #5: CSP stripping',title:'Content-Security-Policy header manipulation',why:'Removing page CSP headers enables injected remote scripts.',re:/content-security-policy/gi,files:/\.(?:js|mjs|json)$/,skip:/(^|\/)manifest\.json$|_locales/},
+{id:'b64eval',cat:'obf',sev:'critical',policy:'Obfuscation: encoded execution',title:'eval/Function over atob() payload',why:'Decodes a hidden payload and runs it.',re:/(?:eval|Function)\s*\(\s*atob\s*\(/g},
+{id:'packer',cat:'obf',sev:'critical',policy:'Obfuscation: packer',title:'Dean Edwards packer',why:'p,a,c,k,e,d packing hides logic from reviewers.',re:/eval\s*\(\s*function\s*\(\s*p\s*,\s*a\s*,\s*c\s*,\s*k\s*,\s*e\s*,\s*[rd]\s*\)/g},
+{id:'jsfuck',cat:'obf',sev:'critical',policy:'Obfuscation: symbol encoding',title:'JSFuck / symbol-only encoding',why:'Code written with only []()!+ characters.',re:/\[\]\[\(!\[\]\+\[\]\)|\$=~\[\];\$=\{___:/g},
+{id:'hexid',cat:'obf',sev:'high',policy:'Obfuscation: hex identifiers / string array',title:'_0x identifiers (obfuscator.io style)',why:'Machine-generated names and rotating string arrays.',re:/\b_0x[a-f0-9]{4,6}\b/gi,min:8},
+{id:'hexesc',cat:'obf',sev:'high',policy:'Obfuscation: escape encoding',title:'Long \\x escape sequences',why:'Strings hidden as hex escapes.',re:/(?:\\x[0-9a-f]{2}){8,}/gi},
+{id:'uniesc',cat:'obf',sev:'high',policy:'Obfuscation: escape encoding',title:'Long \\u escape sequences (non-localization)',why:'Unicode escapes outside translation files hide strings. Locale dictionaries are exempt.',re:/(?:\\u[0-9a-f]{4}){8,}/gi,skip:/_locales|i18n|locale|lang|translat/i,weak:1},
+{id:'split',cat:'obf',sev:'high',policy:'Obfuscation: code building',title:'Split-string URL / API construction',why:'Assembles "http", "script" or "document" from fragments to evade review.',re:/['"`]http['"`]\s*\+\s*['"`]:\/\/|['"`]sc['"`]\s*\+\s*['"`]ri['"`]\s*\+\s*['"`]pt['"`]|['"`]doc['"`]\s*\+\s*['"`]ument['"`]/g},
+{id:'longvar',cat:'obf',sev:'medium',policy:'Obfuscation: long names',title:'Many 36+ character identifiers',why:'Randomly generated long names are an obfuscation signal.',re:/\b[a-zA-Z_$][\w$]{35,}\b/g,min:6,weak:1},
+{id:'fcc',cat:'obf',sev:'medium',policy:'Obfuscation: code building',title:'Repeated String.fromCharCode()',why:'Builds strings from numeric codes.',re:/String\.fromCharCode\s*\(/g,min:4,weak:1},
+{id:'dbg',cat:'obf',sev:'medium',policy:'Obfuscation: anti-analysis',title:'debugger statement',why:'Blocks analysts using DevTools.',re:/^\s*debugger\s*;?\s*$/gm},
+{id:'blob',cat:'obf',sev:'medium',policy:'Obfuscation: encoded blob',title:'Large base64 string literal',why:'Over 1,200 encoded characters in one string may hide a payload.',re:/["'`][A-Za-z0-9+\/]{1200,}={0,2}["'`]/g,weak:1},
+{id:'aff',cat:'udp',sev:'medium',policy:'Deceptive behavior: affiliate injection',title:'Affiliate tracking parameters with navigation code',why:'Rewriting links with affiliate IDs without disclosure violates the affiliate ads policy.',re:/[?&](?:irclickid|cjevent|aff(?:iliate)?_?id|tag)=|\bsubid\b/gi,needs:c=>/tabs\.update|location\.(?:href|assign|replace)/.test(c.all),weak:1},
+{id:'codebuild',cat:'obf',sev:'critical',policy:'Obfuscation: code building',title:'Executable code or "javascript:" built by string concatenation',why:'Chrome Web Store prohibits obfuscation regardless of intent. Assembling "javascript:" or <script> tags from fragments hides executable code from reviewers.',re:/['"`]java['"`]\s*\+\s*['"`]script|['"`]javascript['"`]\s*\+\s*['"`]:|['"`]<scr['"`]\s*\+\s*['"`]ipt|['"`]<script['"`]\s*\+|\+\s*['"`]<\/script>['"`]|\[\s*['"`]java['"`]\s*,\s*['"`]script:?['"`]\s*\]\s*\.join/g},
+{id:'xor',cat:'obf',sev:'high',policy:'Obfuscation: character encoding',title:'XOR / custom cipher decoding of strings',why:'Endpoint URLs or variables are decoded at runtime with an XOR cipher, hiding them from review.',re:/charCodeAt\s*\([^)]*\)\s*\^|\^\s*[\w$.]+\.charCodeAt|fromCharCode\s*\([^)]*\^/g,weak:1},
+{id:'rsrc',cat:'rhc',sev:'high',policy:'RHC #4: remote script URL',title:'Script src assigned a remote .js URL',why:'Injecting external JavaScript (workers, SDKs, payment scripts) is remotely hosted code under MV3.',re:/\.src\s*=\s*['"`]https?:\/\/[^'"`]+\.js\b/g,weak:1},
+{id:'gamble',cat:'spam',sev:'high',policy:'Spam: unrelated promotional / gambling redirect',title:'Link to a gambling / betting site',why:'Support or landing URLs that lead to gambling promotion are spam and unrelated to the extension purpose.',re:/https?:\/\/[^\s'"`<>]*(?:casino|1xbet|betting|gambl|sportsbook|jackpot)[^\s'"`<>]*/gi},
+{id:'installtab',cat:'spam',sev:'high',policy:'Spam: unsolicited tab on install',title:'External tab opened on install',why:'Opens an external page automatically after installation (typically an affiliate or promo landing page).',re:/onInstalled[\s\S]{0,600}?tabs\.create\s*\(\s*\{[^}]*url\s*:\s*['"`]https?:\/\//g,files:/\.m?js$/},
+{id:'tgbot',cat:'spam',sev:'medium',policy:'Spam: affiliate / Telegram bot funnel',title:'QR code with Telegram bot link',why:'QR codes leading to Telegram bots that demand a key are a known affiliate/spam funnel.',re:/t(?:elegram)?\.me\/\w*bot\b/gi,needs:c=>/qrcode|qr-code|qr_code|qrious/i.test(c.all)},
+{id:'gmaps',cat:'ip',sev:'high',policy:'IP: scraping proprietary third-party data',title:'Scrapes Google Maps business listings',why:'Harvesting business lead data (phones, sites, reviews) from Google Maps violates IP / terms and gets takedowns.',re:/google\.[a-z.]+\/maps\/(?:search|place|preview)|maps\.google\.com|\/maps\/place\//gi,needs:c=>/scrap|lead|extract|csv|export/i.test(c.all)&&/phone|website|reviews?|address/i.test(c.all),weak:1},
+{id:'hexprop',cat:'obf',sev:'high',policy:'Obfuscation: hex-encoded property access',title:'Method/property names written as \\x hex strings',why:'Names like obj["\\x73\\x70\\x6c\\x69\\x74"] hide which APIs are called from static review.',re:/\[\s*['"](?:\\x[0-9a-f]{2}){3,}['"]\s*\]/gi,min:2},
+{id:'strrot',cat:'obf',sev:'high',policy:'Obfuscation: string-array rotation',title:'Self-executing string-array rotation (push/shift)',why:'The obfuscator.io pattern: a literal array is shuffled at load time so indexes only resolve at runtime.',re:/\[\s*['"]push['"]\s*\]\s*\(\s*[\w$]+\s*\[\s*['"]shift['"]\s*\]|while\s*\(\s*--\s*_0x[a-f0-9]+\s*\)/gi},
+{id:'strlookup',cat:'obf',sev:'high',policy:'Obfuscation: string lookup wrapper',title:'Strings fetched through a hex-offset lookup function',why:'Calls such as _0x3e19("0x1") replace every string and property name with an index into a hidden array.',re:/_0x[a-f0-9]{3,6}\s*\(\s*(?:['"]0x[0-9a-f]+['"]|0x[0-9a-f]+)\s*[,)]/gi,min:3}
+];
+/* ── extra signatures from known campaigns (friGate, SHARPEXT, Dormant Colors, Netflix Party, screenshot-cookie hijack…) ── */
+R.push(
+{id:'pac',disc:/proxy|vpn|unblock|privacy|region/i,cat:'mal',sev:'high',policy:'Malware: traffic interception',title:'PAC script / proxy routing (friGate-style)',why:'A PAC script lets a remote host decide which traffic is rerouted, a known spyware technique.',re:/pac_script|pacScript|FindProxyForURL/g},
+{id:'cookieset',disc:/cookie|session|login|account/i,cat:'spam',sev:'high',policy:'Deceptive behavior: cookie manipulation',title:'Cookies written for other sites',why:'Setting cookies on shopping sites can fake a referral source and divert affiliate commission.',re:/chrome\.cookies\.set\s*\(/g,weak:1},
+{id:'affinj',cat:'spam',sev:'high',policy:'Deceptive behavior: affiliate injection',title:'Affiliate parameter injected into URLs',why:'Adds tag, ref or click-ID parameters to links the user visits.',re:/searchParams\.(?:set|append)\s*\(\s*[\x22\x27\x60](?:tag|ref|aff\w*|irclickid|cjevent|subid|clickid|utm_source)[\x22\x27\x60]/g},
+{id:'redir',disc:/redirect|block|privacy|filter|safe/i,cat:'spam',sev:'medium',policy:'Deceptive behavior: redirection',title:'webRequest redirect to another URL',why:'Redirects navigation to a developer-chosen address; check for affiliate or search hijacking.',re:/redirectUrl\s*:/g,weak:1},
+{id:'dormant',cap:1,cat:'mal',sev:'medium',policy:'Malware: delayed activation',title:'Time-delayed behavior after install',why:'Waiting days after install is used to evade review (Dormant Colors, Netflix Party).',re:/install(?:ed)?_?(?:time|date|at)\b|daysSince|\b(?:24|48|72)\s*\*\s*60\s*\*\s*60\s*\*\s*1000|delayInMinutes\s*:\s*\d{4,}/gi,weak:1},
+{id:'dropper',cat:'mal',sev:'high',policy:'Malware: dropper',title:'Downloads an executable or archive',why:'Pushing .exe, .msi, .bat, .scr or .jar files onto the device is a dropper pattern.',re:/downloads\.download\s*\([^)]{0,240}[.](?:exe|msi|bat|scr|jar|apk|dmg|ps1)\b/g},
+{id:'ipget',cat:'udp',sev:'medium',policy:'User Data policy: IP collection',title:'Looks up the user’s IP address',why:'IP and geolocation lookups profile users and must be disclosed.',re:/api\.ipify|ipinfo\.io|ip-api\.com|ifconfig\.me|icanhazip|checkip\.amazonaws|geoip/gi},
+{id:'cssx',cat:'mal',sev:'high',policy:'Malware: CSS data exfiltration',title:'CSS attribute selector leaks input values',why:'input[value^=…]{background:url(http…)} sends typed values to a server one character at a time.',re:/input\[[^\]]*(?:value|name)[^\]]*\][^{]{0,80}\{[^}]{0,120}url\(\s*[\x22\x27]?https?:/g,css:1},
+{id:'adinj',cap:1,disc:/\bads?\b|advert|sponsor|coupon|deal/i,cat:'spam',sev:'medium',policy:'Deceptive behavior: ad injection',title:'Ad network or popunder code',why:'Injecting ads or pop-ups into pages the user visits is adware behavior.',re:/googlesyndication|adsbygoogle|propellerads|popads|adsterra|exoclick/gi,files:/\.(?:m?js|html?)$/,weak:1},
+{id:'screen',cap:1,near:NEARNET,disc:/screenshot|screen ?shot|screen ?capture|capture|record|snapshot/i,cat:'mal',sev:'medium',policy:'Malware: screen capture',title:'Screenshot / screen capture API',why:'captureVisibleTab, getDisplayMedia or html2canvas can capture private pages. Acceptable only if it is the stated purpose and stays local.',re:/captureVisibleTab|getDisplayMedia|html2canvas|chooseDesktopMedia/g,weak:1},
+{id:'keylog',cap:1,near:NEARNET,disc:/keyboard|shortcut|hotkey|typing|macro|vim/i,cat:'mal',sev:'medium',policy:'Malware: keystroke capture',title:'Keystroke listener in an extension that makes network calls',why:'Key listeners feeding network calls are keylogger behavior. Check where captured keys go.',re:/addEventListener\s*\(\s*[\x22\x27\x60]key(?:down|up|press)[\x22\x27\x60]/g,weak:1,needs:c=>c.sink},
+{id:'mailspy',cap:1,near:NEARNET,disc:/e-?mail|gmail|outlook|inbox/i,cat:'mal',sev:'medium',policy:'Malware: email spyware (SHARPEXT-style)',title:'Webmail page access combined with network calls',why:'Reading Gmail, Outlook or Yahoo pages and sending data out is how email spyware works.',re:/mail\.google\.com|outlook\.(?:live|office365?)\.com|mail\.(?:yahoo|naver)\.com/g,weak:1,needs:c=>c.sink&&/innerText|textContent|outerHTML|chrome\.cookies|debugger/.test(c.all)}
+);
+R.push(
+{id:'srchq',cat:'mal',sev:'high',policy:'Malware: browser hijacking (search)',title:'Forces searches through chrome.search',why:'chrome.search.query runs searches the user did not ask for.',re:/chrome\.search\.query\s*\(/g},
+{id:'srcred',cat:'mal',sev:'high',policy:'Malware: browser hijacking (search)',title:'Rewrites or redirects search-engine URLs',why:'Search-engine addresses combined with tab or redirect code can send the user’s searches to another engine.',re:/(?:google\.[a-z.]+\/search|bing\.com\/search|search\.yahoo\.com|duckduckgo\.com\/\?q)/g,needs:c=>/tabs\.(?:update|onUpdated)|webRequest|declarativeNetRequest|location\.(?:replace|assign)/.test(c.all),weak:1},
+{id:'dnrred',cat:'mal',sev:'medium',policy:'Malware: browser hijacking (redirect)',title:'Network rule redirects requests',why:'declarativeNetRequest redirect rules can send visits and searches to another site.',re:/[\x22\x27]type[\x22\x27]\s*:\s*[\x22\x27]redirect[\x22\x27]/g,files:/\.json$/,skip:/(^|\/)manifest\.json$|_locales/,weak:1},
+{id:'setapi',cat:'mal',sev:'high',policy:'Malware: browser hijacking (settings override)',title:'Changes browser settings through an API',why:'browserSettings, contentSettings and privacy APIs alter browser behavior and must be disclosed.',re:/chrome\.browserSettings|chrome\.settingsPrivate|chrome\.(?:contentSettings|privacy)\.[\w.]+\.set\s*\(/g}
+);
+R.push(
+{id:'bearer',cat:'mal',sev:'high',policy:'Malware: information theft (token capture)',title:'Captures request headers while Authorization / Bearer tokens are referenced',why:'Hooking request headers in a package that also handles Authorization or Bearer tokens is how AI-platform and session tokens are stolen.',re:/onBeforeSendHeaders|onSendHeaders/g,needs:c=>/[Aa]uthorization|[Bb]earer/.test(c.all),weak:1},
+{id:'globaldyn',cat:'mal',sev:'high',policy:'Malware: hidden code dispatch',title:'Dynamic call on the global object',why:'window[name](...) built from decoded or stored strings hides which API is called, as in cursor-steganography search hijackers.',re:/(?:window|globalThis|self)\s*\[[^\]\n]{1,80}\]\s*\(/g,weak:1},
+{id:'tabvar',cat:'mal',sev:'medium',policy:'Malware: remote-instructed redirection',title:'Tab opened to a URL held in a variable by timed or fetching code',why:'Alarm or fetch driven code that opens tabs to non-literal URLs matches service-worker hijacking.',re:/chrome\.tabs\.(?:create|update)\s*\(\s*\{\s*url\s*:\s*(?![\x22\x27\x60])/g,needs:c=>/chrome\.alarms|setInterval/.test(c.all)&&/\bfetch\s*\(/.test(c.all),weak:1},
+{id:'ytbot',cat:'mal',sev:'high',policy:'Malware: bots / automated actions',title:'Automated YouTube like or subscribe clicks',why:'Programmatic clicks on like or subscribe buttons inflate engagement without user action.',re:/(?:like|subscribe)[^\n]{0,80}[.]click\s*\(\s*\)|ytd-toggle-button-renderer[^\n]{0,80}[.]click\s*\(/gi},
+{id:'bot',cap:1,disc:/bot|automat|auto.?(?:like|click|play|skip)|macro/i,cat:'mal',sev:'medium',policy:'Malware: bots / automated actions',title:'Scripted clicks on social-media pages',why:'Synthetic click events on YouTube, X or Twitter pages can be an automated action tool.',re:/dispatchEvent\s*\(\s*new\s+MouseEvent\s*\(\s*[\x22\x27]click|[.]click\s*\(\s*\)/g,needs:c=>/youtube\.com|twitter\.com|\bx\.com/.test(c.all),weak:1},
+{id:'forced',cat:'mal',sev:'high',policy:'Malware: forced install',title:'Requires installing an executable',why:'Making the user install an .exe or .msi before continuing is a forced install.',re:/[.](?:exe|msi|dmg)\b[^\n]{0,80}(?:required|must|install)|(?:required|must|install)[^\n]{0,80}[.](?:exe|msi|dmg)\b/gi},
+{id:'gtm',cap:1,cat:'mal',sev:'medium',policy:'Malware: payload injection',title:'Google Tag Manager loader',why:'GTM can deliver arbitrary scripts after review (payload injection).',re:/googletagmanager\.com\/gtm\.js|gtm\.start/g,weak:1},
+{id:'srchexf',cat:'mal',sev:'high',policy:'Malware: search exfiltration',title:'User search terms sent to a server',why:'Search queries read from the page or URL are included in a network request.',re:/(?:fetch|sendBeacon|XMLHttpRequest)[^;\n]{0,160}(?:searchParams\.get\(\s*[\x22\x27]q[\x22\x27]\s*\)|[?&]q=\$\{|[?&]q=[\x22\x27]\s*\+)/g},
+{id:'notif',cap:1,disc:/notif|remind|alert|alarm|timer/i,cat:'mal',sev:'medium',policy:'Malware: notification abuse',title:'Recurring notifications',why:'Notifications fired from timers or alarms push unrequested content to the user.',re:/chrome\.notifications\.create\s*\(/g,needs:c=>/chrome\.alarms|setInterval/.test(c.all),weak:1}
+);
+const SRC=[{k:'cookies',sev:'critical',re:/document\.cookie|chrome\.cookies\.(?:get|getAll)\b/},{k:'passwords',sev:'critical',re:/type\s*=\s*["']?password|\[type=["']?password/i},{k:'clipboard',sev:'high',re:/clipboardData\.getData|clipboard\.readText/},{k:'browsing history',sev:'high',re:/chrome\.history\.(?:search|getVisits)|chrome\.tabs\.query\s*\(\s*\{\s*\}/},{k:'page content',sev:'medium',re:/documentElement\.outerHTML|document\.body\.innerText/}];
+const NET=/\bfetch\s*\(|navigator\.sendBeacon\s*\(|new\s+WebSocket\s*\(|new\s+XMLHttpRequest|new\s+Image\(\)\.src/;
+const PERM={debugger:['critical'],proxy:['critical'],nativeMessaging:['high'],webRequestBlocking:['high',/block|filter|privacy|header/i],cookies:['high',/cookie|session|login|account|auth/i],clipboardRead:['high',/clipboard|paste|copy/i],history:['medium',/history|visited|productiv|track/i],management:['high',/extension|manage/i],browsingData:['medium',/clear|clean|privacy|data/i],webRequest:['medium',/block|privacy|header|network|proxy|redirect|tracker/i],pageCapture:['medium',/save|capture|archive|mhtml/i],tabCapture:['medium',/record|capture|stream|audio/i],desktopCapture:['high',/record|capture|screen/i],downloads:['low',/download|save|export/i],tabs:['low',/tab|window|session|group/i],scripting:['low',/page|inject|style|theme|translate|highlight|autofill|block|modify|tool/i],geolocation:['medium',/weather|map|location|near/i],privacy:['medium',/privacy|webrtc/i],declarativeNetRequest:['low',/block|filter|redirect|header|privacy/i]};
+const OK=new Set(['activeTab','storage','notifications','contextMenus','alarms','offscreen','favicon','topSites','unlimitedStorage','sidePanel','identity','bookmarks','sessions','idle','power','fontSettings','tts']);
+
+/* ── helpers ── */
+function snip(code,idx,len){
+  const ln=(code.slice(0,idx).match(/\n/g)||[]).length+1,a=Math.max(0,idx-500),sub=code.slice(a,idx+len+500).split('\n');
+  let pos=a,hit=0;for(let i=0;i<sub.length;i++){if(idx<=pos+sub[i].length){hit=i;break}pos+=sub[i].length+1}
+  const col=idx-pos;
+  return {line:ln,lines:sub.map((t,i)=>{if(t.length>200){const c=i===hit?Math.max(0,col-80):0;t=(c?'…':'')+t.slice(c,c+200)+'…'}return{n:ln-hit+i,t,hit:i===hit}}).slice(Math.max(0,hit-2),hit+3)}
+}
+const inComment=(code,i)=>{const s=code.lastIndexOf('\n',i-1)+1,p=code.slice(s,i);return /^\s*(\/\/|\*|\/\*)/.test(p)||/(^|[\s;{}])\/\/[^'"]*$/.test(p)&&!/:\/\/[^'"]*$/.test(p)};
+let FID=0;
+const mk=(o)=>({id:'F'+(++FID),count:1,conf:'high',snips:[],...o});
+const mkSnip=(label,code,i,l)=>{const s=snip(code,i,l);return{label,line:s.line,lines:s.lines}};
+
+function scan(files,ctx){
+  const out=[];
+  for(const [name,code] of Object.entries(files)){
+    if(!/\.(?:m?js|cjs|jsx|tsx?|html?|json|css|svg)$/i.test(name)||code.length>8e6)continue;
+    const isMin=code.length>2000&&code.length/(code.split('\n').length)>300,vendor=/vendor|node_modules|\blib\b|\.min\./i.test(name);
+    for(const r of R){
+      if((/\.css$/i.test(name)!==!!r.css)||(r.files&&!r.files.test(name))||(r.skip&&r.skip.test(name))||(r.needs&&!r.needs(ctx))||(!r.files&&/\.json$/.test(name)&&r.id!=='dnrcsp'))continue;
+      const hits=[];let n=0;
+      for(const m of code.matchAll(r.re)){if(!/\.html?$/.test(name)&&inComment(code,m.index))continue;n++;if(hits.length<2)hits.push(m)}
+      if(!n||n<(r.min||1))continue;
+      const conf=r.weak&&(isMin||vendor)?'low':(r.weak?'medium':'high');
+      out.push(mk({cat:r.cat,sev:r.sev,policy:r.policy,title:r.title,why:r.why,file:name,line:null,count:n,conf,rule:r.id,snips:hits.map(m=>mkSnip(`${name}:${snip(code,m.index,0).line}`,code,m.index,m[0].length))}));
+      out[out.length-1].line=out[out.length-1].snips[0].line;
+      {const L=out[out.length-1],near=!r.near||hits.some(m=>r.near.test(code.slice(m.index,m.index+600))),said=r.disc&&r.disc.test(ctx.purpose);
+       if((r.cap&&(!near||!ctx.sink))||said){L.sev='low';L.conf='low';L.unconfirmed=true;L.title='Capability only: '+L.title;L.why+=said?' The description mentions this feature, so it is treated as disclosed and is not counted.':' No data from this code was seen leaving the device, so it is not treated as malware.'}}
+    }
+    /* source → network flow inside one file (possible exfiltration) */
+    if(!/\.(?:js|mjs|html?)$/.test(name))continue;
+    /* RHC #1: DOM sink fed by remote/dynamic data vs. a local, developer-authored string.
+       A sink filled from a local source (chrome.runtime.getURL asset, chrome.i18n string, a literal
+       the developer wrote, the package's own bundled JSON) is normal and is NOT flagged. A sink filled
+       from something that came from outside the package at runtime — a fetch/XHR/axios response, a
+       postMessage/"message" event, a WebSocket/EventSource payload — and written in with no sanitizer
+       nearby IS flagged, because the browser will parse and run whatever that outside source returned. */
+    if(!/_locales|i18n|translat/i.test(name)){
+      const sinkRe=/\.(?:innerHTML|outerHTML)\s*=(?!=)|insertAdjacentHTML\s*\(|document\.write(?:ln)?\s*\(/g;
+      const SANITIZED=/DOMPurify|sanitize(?:Html)?|escapeHtml|encodeHTML|chrome\.i18n|\btextContent\s*=|\bpurify\b/i;
+      const EXTERNAL_DATA=/\.json\s*\(\s*\)|\.text\s*\(\s*\)|\.blob\s*\(\s*\)|\bresponse\b|\bresp\.data\b|\bpayload\b|\bresult\b|xhr\.responseText|\.responseText\b|event\.data\b|msg\.data\b|\bremote\b/i;
+      const NET_NEARBY=/\bfetch\s*\(|XMLHttpRequest|\baxios\b|\$\.(?:get|post|ajax)\s*\(|new\s+WebSocket\s*\(|new\s+EventSource\s*\(|postMessage\s*\(|addEventListener\s*\(\s*['"`]message['"`]/;
+      let hits=0;
+      for(const m of code.matchAll(sinkRe)){
+        if(hits>=4)break;
+        if(inComment(code,m.index))continue;
+        const before=code.slice(Math.max(0,m.index-900),m.index),after=code.slice(m.index,m.index+250),w=before+after;
+        if(SANITIZED.test(w))continue;                 // sanitized → fine regardless of source
+        if(!NET_NEARBY.test(before)||!EXTERNAL_DATA.test(w))continue; // no sign data came from outside → treat as local, fine
+        hits++;
+        const sinkName=/innerHTML/.test(m[0])?'innerHTML':/outerHTML/.test(m[0])?'outerHTML':/insertAdjacentHTML/.test(m[0])?'insertAdjacentHTML':'document.write';
+        const how=sinkName==='document.write'?'document.write injects markup while the page is still parsing, so an injected <script> tag in the response runs immediately, with the same access as the extension.':
+          sinkName==='insertAdjacentHTML'?'insertAdjacentHTML parses the string into live DOM nodes at the given position. Embedded <script> tags will not re-run, but inline event-handler attributes (onerror=, onload=, onclick=) and javascript: URLs in the markup execute as soon as the node is inserted.':
+          'Assigning to '+sinkName+' parses the string into live DOM. Inline event-handler attributes and javascript: URLs in it execute immediately, giving whatever produced that string the same DOM/API access as the extension itself.';
+        out.push(mk({cat:'rhc',sev:'critical',conf:'medium',policy:'RHC: unsanitized DOM injection from a remote/dynamic source',title:`Unsanitized ${sinkName}: data from outside the extension written into the DOM`,why:`What: this file reads data that came from outside the package at runtime (a network response, a postMessage/"message" event, or a WebSocket/EventSource payload — not a local literal, a chrome.runtime.getURL() asset, or chrome.i18n string) and writes it straight into the page with ${sinkName}. No sanitizer (DOMPurify, a sanitize/escapeHtml helper, or a switch to textContent) appears nearby. How it executes: ${how} Because the executed content is controlled by whatever sent that response or message rather than by the reviewed package, this is remotely hosted/executed code and a DOM-based XSS vector, even though the extension's own code never calls eval(). A sink filled only from a local string or bundled asset is normal and is not flagged.`,file:name,line:snip(code,m.index,0).line,rule:'domsink',snips:[mkSnip(`${name}:${snip(code,m.index,0).line}`,code,m.index,m[0].length)]}))
+      }
+    }
+  }
+  return out;
+}
+
+function manifestChecks(m,mtext,ctx){
+  const out=[],at=(k)=>{const i=mtext.indexOf(`"${k}"`);return i<0?[]:[mkSnip('manifest.json',mtext,i,k.length+2)]};
+  const csp=typeof m.content_security_policy==='string'?m.content_security_policy:Object.values(m.content_security_policy||{}).join(' ; ');
+  if(/unsafe-eval|script-src[^;]*https?:\/\//i.test(csp))out.push(mk({cat:'rhc',sev:'critical',policy:'RHC: relaxed extension CSP',title:'Extension CSP allows eval or remote script sources',why:'unsafe-eval or an http(s) script-src lets the extension execute code that was not reviewed.',file:'manifest.json',snips:at('content_security_policy')}));
+  if(m.update_url&&!/clients2\.google\.com|google\.com\/service\/update2/.test(m.update_url))out.push(mk({cat:'rhc',sev:'high',policy:'Self-hosted updates',title:'Custom update_url bypasses Web Store review',why:'Updates delivered from your own server are not reviewed.',file:'manifest.json',snips:at('update_url')}));
+  if(JSON.stringify(m.externally_connectable||{}).match(/\*|<all_urls>/))out.push(mk({cat:'perm',sev:'medium',conf:'medium',policy:'Permissions: overly broad messaging',title:'externally_connectable accepts any website',why:'Any page can send messages to the extension’s background logic.',file:'manifest.json',snips:at('externally_connectable')}));
+  if(m.manifest_version===2)out.push(mk({cat:'perm',sev:'low',policy:'Manifest V2 is deprecated',title:'Manifest V2 package',why:'The Web Store no longer accepts new MV2 items; MV2 also permits remote-code patterns blocked in MV3.',file:'manifest.json',snips:at('manifest_version')}));
+  const perms=[...(m.permissions||[]),...(m.optional_permissions||[])].filter(p=>!p.includes('://')&&p!=='<all_urls>'),rows=[];
+  /* is the permission's API actually called anywhere in the package, or only declared in the manifest? */
+  const usedCheck=p=>NOCHK.has(p)?true:(UP[p]||new RegExp('(?:chrome|browser)\\.'+p+'\\b')).test(ctx.all);
+  for(const p of perms){
+    const used=usedCheck(p);
+    if(OK.has(p)||!PERM[p]){rows.push([p,'ok','Standard permission',used]);continue}
+    const [s,kw]=PERM[p],fits=kw&&kw.test(ctx.purpose);
+    if(fits&&!ctx.sink){rows.push([p,'ok','Matches stated purpose',used]);continue}
+    const sev=ctx.sink&&s!=='critical'?ORD[Math.max(0,ORD.indexOf(s)-1)]:s;
+    rows.push([p,sev,fits?'Matches purpose, but extension also contacts external servers':'Not explained by the description',used]);
+    if(sev!=='low')out.push(mk({cat:'perm',sev,conf:fits?'low':'medium',policy:'Permissions: least privilege / single purpose',title:`Permission “${p}” ${fits?'combined with external requests':'not justified by description'}`,why:`${p} grants sensitive capability. ${ctx.sink?'The package also contacts external hosts. ':''}${fits?'':'The description does not mention a feature that needs it.'}`,file:'manifest.json',snips:at(p)}))}
+  return {out,rows};
+}
+
+/* ── outbound data audit: every POST/PUT/WebSocket/beacon must be disclosed and needed; local targets are exempt ── */
+const LOCAL=/^(localhost|127[.]|0[.]0[.]0[.]0|[[]|10[.]|192[.]168[.]|172[.](1[6-9]|2[0-9]|3[01])[.])|[.]local$/i;
+const DATA={
+'browsing URLs':{re:/location[.]href|[.]url\b|document[.]referrer|tab[.]url/,need:/url|link|site|history|bookmark|tab|translat|search|security|price|coupon|shop|summar|screenshot/i},
+'cookies':{re:/cookie/i,need:/cookie|session|login|account/i},
+'credentials':{re:/password|passwd|credential|secret|e-?mail|username|login/i,need:/password|login|log.?in|sign.?in|auth|account|vault|manager|e-?mail|register|sign.?up/i},
+'auth tokens':{re:/bearer|authorization|auth.?token|session.?token|access.?token|id.?token|refresh.?token|jwt|x-api-key|api.?key/i,need:/login|sign.?in|auth|account|api|openai|gpt|\bai\b|token/i},
+'personal information':{re:/phone|first.?name|last.?name|full.?name|address|birth|ssn|passport/i,need:/account|profile|sign|sync|contact|form|autofill|order|checkout|shipping/i},
+'payment details':{re:/card.?number|cvv|cvc|expir|iban|routing.?number/i,need:/payment|checkout|billing|shop|card/i},
+'wallet secrets':{re:/mnemonic|seed.?phrase|private.?key|keystore/i,need:/wallet|crypto|web3|blockchain/i},
+'keystrokes':{re:/\be(?:vent)?[.](?:key|code|keyCode|which)\b|\bkeys?(?:Pressed|Buffer|Log)\b/,need:/keyboard|shortcut|typing|hotkey|macro/i},
+'prompts & messages':{re:/\bprompts?\b|\bmessages?\b|conversation|userInput|chatInput|question/i,need:/ai|chat|gpt|gemini|assistant|translat|grammar|summar|write|search|note|ask|message|prompt/i},
+'clipboard':{re:/clipboard/i,need:/clipboard|copy|paste/i},
+'page content':{re:/innerText|textContent|outerHTML|getSelection|selectionText/,need:/summar|translat|grammar|\bai\b|gpt|gemini|chat|ask|extract|ocr|speech|scrap|note/i},
+'user input':{re:/FormData|(?:input|textarea|field|query|prompt)\w*[.]value/i,need:/form|autofill|translat|grammar|search|chat|\bai\b|note|write|message|feedback/i},
+'device identifiers':{re:/userAgent|deviceId|device_id|uuid|fingerprint|clientId|installId/i,need:/sync|account|licen|premium|subscription|sign.?in/i},
+'analytics/telemetry':{re:/analytics|telemetry|gtag|mixpanel|amplitude|sentry/i,need:/(?!)/}};
+const POL={'browsing URLs':/url|browsing|website|link|page/i,'cookies':/cookie/i,'credentials':/authenticat|log.?in|sign.?in|e-?mail|password|credential|username|account/i,'auth tokens':/token|authenticat|log.?in|api key|credential|account/i,'personal information':/personal|e-?mail|name|contact|address|information/i,'payment details':/payment|card|billing|financial/i,'wallet secrets':/wallet|crypto|key/i,'prompts & messages':/prompt|message|query|text|conversation|content|input|chat/i,'keystrokes':/keystroke|keyboard|typing|key press/i,'clipboard':/clipboard/i,'page content':/content|text|page|website/i,'user input':/input|text|prompt|message|form/i,'device identifiers':/identifier|device|browser|user agent/i,'analytics/telemetry':/analytics|telemetry|usage|diagnostic/i};
+const NETHINT=/online|cloud|sync|server|api\b|\bai\b|gpt|gemini|openai|translat|search|weather|price|login|account|backup|share|upload|real.?time|licen|subscription/i;
+/* which exact kind of data is sent */
+const KINDS={credentials:[['password',/password|passwd|pwd/i],['username',/user.?name|login.?id/i],['email',/e-?mail/i],['one-time code',/otp|2fa|verification.?code|totp/i]],'auth tokens':[['bearer token',/bearer/i],['auth token',/auth.?token|session.?token/i],['authorization header',/authorization/i],['access token',/access.?token/i],['refresh token',/refresh.?token/i],['JWT / id token',/jwt|id.?token/i],['API key',/api.?key/i]],cookies:[['session cookie',/session|sid\b|auth|token/i],['all cookies',/getAll|document[.]cookie/i]],'personal information':[['phone',/phone/i],['name',/first.?name|last.?name|full.?name/i],['address',/address|zip|postal/i],['date of birth',/birth/i],['government ID',/ssn|passport/i]],'payment details':[['card number',/card.?number/i],['CVV',/cvv|cvc/i],['expiry',/expir/i],['bank account',/iban|routing/i]],'wallet secrets':[['seed phrase',/mnemonic|seed.?phrase/i],['private key',/private.?key|keystore/i]]};
+/* proof that the data is really captured (page, headers or cookie jar), not just a word in the code */
+const CAP={keystrokes:/addEventListener\s*\(\s*[\x22\x27\x60]key(?:down|up|press)/,cookies:/document[.]cookie|chrome[.]cookies[.](?:get|getAll)\b/,credentials:/type\s*=\s*[\x22\x27]?password|\[type=.?password|[.]type\s*={2,3}\s*[\x22\x27]password/i,'auth tokens':/onBeforeSendHeaders|onSendHeaders|requestHeaders|localStorage[.]getItem\([^)]*token/i,'payment details':/card.?number|cvv|cvc/i,'wallet secrets':/mnemonic|seed.?phrase|private.?key/i};
+/* class from the Chrome Web Store malware abuse classification */
+const CLS={roblox:'Information Theft › Cookie Theft',aikey:'Information Theft › Credential Exfiltration',chess:'Bots › General Bot',miner:'Browser Hijacking › Unauthorized Resource Usage',proxy:'Information Theft › Web Traffic Exfiltration',pac:'Information Theft › Web Traffic Exfiltration',wallet:'Information Theft › Cryptocurrency Phishing',cookieset:'Browser Hijacking › Affiliate Hijacking',affinj:'Browser Hijacking › Affiliate Hijacking',redir:'Browser Hijacking › Search Redirection Web API',srchq:'Browser Hijacking › Search Redirection Tabs API',srcred:'Browser Hijacking › Search Redirection Tabs API',dnrred:'Browser Hijacking › Search Redirection Dnr API',setapi:'Browser Hijacking › Other Browser Hijacking',adinj:'Adware › Ad Injection',screen:'Information Theft › Other Information Theft',keylog:'Information Theft › Credential Exfiltration',mailspy:'Information Theft › Communications Data Exfiltration',cssx:'Information Theft › Other Information Theft',bearer:'Information Theft › Credential Exfiltration',globaldyn:'Browser Hijacking › Other Browser Hijacking',tabvar:'Browser Hijacking › Non Search Redirection',ytbot:'Bots › Youtube Bot',bot:'Bots › General Bot',gtm:'Adware › Other Adware',srchexf:'Information Theft › Web Traffic Exfiltration',notif:'Browser Hijacking › Notification Abuse'};
+/* reviewer feedback kept on this device; rules reviewers keep marking inaccurate are downgraded to POSSIBLE */
+const FB={get(){try{return JSON.parse(localStorage.getItem('cws_fb')||'{}')}catch{return{}}},add(k,v){try{const d=FB.get();d[k]=d[k]||{up:0,down:0};d[k][v]++;localStorage.setItem('cws_fb',JSON.stringify(d))}catch{}}};
+const fbHtml=f=>`<p class="fbk">Was this finding accurate? <button class="btn" data-fb="up" data-r="${esc(f.rule||f.policy)}">Accurate</button><button class="btn" data-fb="down" data-r="${esc(f.rule||f.policy)}">Not accurate</button></p>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fb]');if(!b)return;FB.add(b.dataset.r,b.dataset.fb);b.parentElement.textContent='Thanks, feedback saved on this device and used to calibrate future audits.'});
+
+/* ── report dashboard navigation: one tab/panel visible at a time, so Permissions/Network/File tables
+   only appear under the tab that actually owns them, never under every policy type ── */
+function selectTab(tab){
+  document.querySelectorAll('.tabpanel').forEach(p=>p.classList.toggle('active',p.dataset.tab===tab));
+  document.querySelectorAll('.tabbtn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  const bar=$('tabbar');if(bar)bar.scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.addEventListener('click',e=>{
+  const n=e.target.closest('.tabbtn');
+  if(n){selectTab(n.dataset.tab);return}
+  const p=e.target.closest('.pol [data-cat]');
+  if(p){selectTab(p.dataset.cat)}
+});
+
+const FSKIP=new Set(['method','headers','body','mode','credentials','cache','redirect','signal','keepalive','data','url','const','let','var','return','async','await','function','true','false','null','POST','GET','stringify','JSON']);
+function fieldsOf(w){const out=new Set();for(const m of w.matchAll(/(?:^|[{,]\s*)([A-Za-z_$][\w$]{1,30})\s*(?=[:,}])/g))if(!FSKIP.has(m[1]))out.add(m[1]);return [...out].slice(0,12)}
+const PRECISE=[['user prompt / typed text',/^(?:prompt|prompts|query|question|message|messages|msg|input|text|userInput|chat|conversation|instruction)$/i],['session ID / cookie',/^(?:session|sessionId|session_id|sid|cookie|cookies|sessionToken)$/i],['auth token',/^(?:token|accessToken|access_token|authToken|bearer|jwt|idToken|refreshToken|authorization)$/i],['password',/^(?:password|passwd|pwd|pass)$/i],['email',/^(?:email|e_?mail|mail)$/i],['username',/^(?:user|username|userName|login)$/i],['page URL',/^(?:pageUrl|page_url|href|tabUrl|currentUrl|referrer|link|origin)$/i],['page content',/^(?:html|dom|pageContent|innerText|selection|selectedText|content)$/i],['user / device ID',/^(?:userId|user_id|uid|deviceId|device_id|clientId|client_id|uuid|installId|visitorId|fingerprint)$/i],['browsing history',/^(?:history|visited|urls)$/i],['screenshot / image',/^(?:screenshot|image|img|dataUrl|imageData|capture)$/i],['API key',/^(?:apiKey|api_key|key|secret)$/i]];
+function preciseOf(fields){const m=new Map();for(const f of fields)for(const [lab,re] of PRECISE)if(re.test(f)){(m.get(lab)||m.set(lab,[]).get(lab)).push(f);break}return [...m].map(([l,fs])=>l+' ('+fs.join(', ')+')')}
+function argsOf(code,i){let d=1,j=i;for(;j<code.length&&j<i+800&&d>0;j++){const c=code[j];if(c==='(')d++;else if(c===')')d--}return code.slice(i,j)}
+/* HTTP method of a call: inline options, options held in a variable, axios/jQuery config, or a body */
+function methodOf(code,a){
+  let o=a;const i=a.indexOf(',');
+  if(i>=0){const id=/^[A-Za-z_$][\w$]*/.exec(a.slice(i+1).trim());
+    if(id){const d=new RegExp('(?:^|[^\\w$.])'+id[0].replace(/\$/g,'\\$')+'\\s*=\\s*\\{').exec(code);if(d)o=code.slice(d.index,d.index+500)}}
+  const me=/\b(?:method|type)\s*:\s*[\x22\x27\x60](GET|POST|PUT|PATCH|DELETE)/i.exec(o);return me?me[1].toUpperCase():/\bbody\s*:|\bdata\s*:/.test(o)?'POST':'GET'}
+function dest(code,from){
+  let a=code.slice(from,from+300).trimStart();
+  if(a[0]==='{'){const u=/\burl\s*:\s*/.exec(a);if(u)a=a.slice(u.index+u[0].length)}
+  a=a.replace(/^new\s+URL\s*\(\s*/,'');
+  if(/^(?:window[.])?location\b|^document[.]/.test(a))return'skip';
+  const lit=/^([\x22\x27\x60])([^\x22\x27\x60\n]*)/.exec(a),res=id=>{const r=new RegExp('(?:^|[^A-Za-z0-9_$.])'+id.replace(/[.$]/g,'[$&]')+'[ ]*[:=][ ]*[\x22\x27\x60]([^\x22\x27\x60\n]*)').exec(code);return r?r[1]:''};
+  let s='';
+  if(lit){s=lit[2];const t=/^\$\{([\w$.]+)\}/.exec(s);if(t)s=res(t[1])+s.slice(t[0].length)}
+  else{const id=(/^[\w$.]+/.exec(a)||[''])[0];if(!id)return'unknown';s=res(id)}
+  const m=/^(?:https?|wss?):[/][/]([^/:?#$]+)/i.exec(s);return m?m[1].toLowerCase():/^[/]/.test(s)?'skip':'unknown'}
+
+/* data of one call = its own arguments plus the definitions of the variables it uses (not its neighbours) */
+const IDSKIP=new Set(['JSON','stringify','method','headers','body','POST','GET','PUT','PATCH','DELETE','await','async','new','return','const','let','var','function','true','false','null','undefined','window','this','encodeURIComponent','Content','Type','application','json','https','http']);
+function expand(code,a){let out=a;for(const id of [...new Set(a.match(/[A-Za-z_$][\w$]*/g)||[])].filter(x=>!IDSKIP.has(x)).slice(0,14)){const d=new RegExp('(?:const|let|var)\\s+'+id.replace(/\$/g,'\\$')+'\\s*=\\s*').exec(code);if(d)out+='\n'+code.slice(d.index,d.index+260)}return out}
+function payloadOf(code,m,t){
+  const i=m.index+m[0].length;
+  if(t==='WEBSOCKET')return [...code.matchAll(/[.]send\s*\(/g)].slice(0,5).map(x=>expand(code,argsOf(code,x.index+x[0].length))).join('\n');
+  if(t==='FORM')return code.slice(m.index,m.index+700).split('</form>')[0];
+  let a=argsOf(code,i);
+  if(/[.]open\s*\(/.test(m[0])){const si=code.indexOf('.send(',m.index);if(si>-1&&si-m.index<500)a+='\n'+argsOf(code,si+6)}
+  return expand(code,a)}
+function outbound(files,ctx){
+  const P=ctx.priv,Pl=(P||'').toLowerCase(),pur=ctx.purpose,hasDesc=pur.length>60,G={},cnt={},okT=/[.](?:m?js|cjs|jsx|tsx?|html?|svg)$/i,names=Object.keys(files),own=new Set(),OWNC=['credentials','auth tokens','personal information','user input'];
+  /* pages and scripts of the extension's own sign-in / sign-up form: credentials created in the extension itself */
+  for(const n of names)if(/[.]html?$/i.test(n)&&/type\s*=\s*[\x22\x27]?password/i.test(files[n])){own.add(n);for(const m of files[n].matchAll(/<script[^>]+src\s*=\s*[\x22\x27]([^\x22\x27]+)/gi)){const r=m[1].replace(/^[.]?[/]/,''),t=names.find(x=>x===r||x.endsWith('/'+r));if(t)own.add(t)}}
+  for(const [name,code] of Object.entries(files)){
+    if(!okT.test(name)||code.length>8e6)continue;
+    const calls=[],add=(m,t)=>calls.push([m,t]);
+    /* every way of reaching the network: fetch, Request, axios, ky, jQuery, XHR, forms, beacons, sockets */
+    for(const m of code.matchAll(/(?<![.\w$])fetch\s*\(|(?:window|self|globalThis)[.]fetch\s*\(|new\s+Request\s*\(/g))add(m,methodOf(code,argsOf(code,m.index+m[0].length)));
+    for(const m of code.matchAll(/(?<![\w$])(?:axios|ky|got|superagent|\$|jQuery)\s*[.]\s*(post|put|patch|delete|get)\s*\(/gi))add(m,m[1].toUpperCase());
+    for(const m of code.matchAll(/(?<![\w$])(?:\$|jQuery)\s*[.]\s*ajax\s*\(|(?<![\w$.])axios\s*\(|axios[.]request\s*\(/g))add(m,methodOf(code,argsOf(code,m.index+m[0].length)));
+    for(const m of code.matchAll(/([\w$]+)\s*[.]\s*(post|put|patch)\s*\(\s*(?=[\x22\x27\x60]|[A-Za-z_$])/gi))if(!/^(?:axios|ky|got|superagent|\$|jQuery)$/.test(m[1]))add(m,'G:'+m[2].toUpperCase());
+    for(const m of code.matchAll(/(?:xhr|req|request|http|client)\w*[.]open\s*\(\s*[A-Za-z_$][\w$.]*\s*,\s*/gi))add(m,'XHR');
+    for(const m of code.matchAll(/new\s+EventSource\s*\(/g))add(m,'GET');
+    for(const m of code.matchAll(/[.]open\s*\(\s*[\x22\x27\x60](GET|POST|PUT|PATCH|DELETE)[\x22\x27\x60]\s*,/gi))add(m,m[1].toUpperCase());
+    for(const [re,t] of [[/navigator[.]sendBeacon\s*\(/g,'BEACON'],[/new\s+WebSocket\s*\(/g,'WEBSOCKET'],[/new\s+Image\(\)[.]src\s*=/g,'IMG-BEACON']])for(const m of code.matchAll(re))add(m,t);
+    if(/[.]html?$/i.test(name))for(const m of code.matchAll(/<form[^>]+action\s*=\s*[\x22\x27](?=https?:)/gi))add(m,'FORM');
+    for(const [m,t0] of calls){const t=t0.replace(/^G:/,'');
+      const host=dest(code,m.index+m[0].length-(t==='FORM'?1:0));if(host==='skip'||(t0.slice(0,2)==='G:'&&host==='unknown'))continue;
+      if(t==='WEBSOCKET'&&!/[.]send\s*\(/.test(code))continue;
+      const w=payloadOf(code,m,t),k=host+'|'+t,g=G[k]||(G[k]={host,method:t,n:0,cats:new Set(),own:new Set(),kinds:{},cap:new Set(),fields:new Set(),where:[],snips:[],file:name,line:0});
+      for(const c of Object.keys(DATA)){if(!DATA[c].re.test(w))continue;
+        if(own.has(name)&&OWNC.includes(c))g.own.add(c);else{g.cats.add(c);if(CAP[c]&&CAP[c].test(code))g.cap.add(c)}
+        if(KINDS[c]){const ks=g.kinds[c]||(g.kinds[c]=new Set());for(const [lab,re] of KINDS[c])if(re.test(w))ks.add(lab)}}
+      if(t==='FORM')g.cats.add('user input');
+      for(const f of fieldsOf(w))g.fields.add(f);
+      const s=mkSnip(`${name}:${snip(code,m.index,0).line}`,code,m.index,m[0].length);
+      g.n++;cnt[name]=(cnt[name]||0)+1;g.where.push(s.label);if(g.snips.length<2)g.snips.push(s);if(!g.line){g.line=s.line;g.file=name}
+    }
+  }
+  const rows=[],findings=[],SENS=['keystrokes','prompts & messages','cookies','credentials','auth tokens','payment details','wallet secrets','personal information','clipboard','browsing URLs'];
+  const TC={keystrokes:'Information Theft › Credential Exfiltration',cookies:'Information Theft › Cookie Theft',credentials:'Information Theft › Credential Exfiltration','auth tokens':'Information Theft › Credential Exfiltration','payment details':'Information Theft › Payment Information Exfiltration','wallet secrets':'Information Theft › Cryptocurrency Phishing'};
+  for(const g of Object.values(G)){
+    const local=LOCAL.test(g.host),cats=[...g.cats],ownC=[...g.own],pc=[...new Set([...cats,...ownC])],lab=g.host.split('.').slice(-2,-1)[0]||g.host;
+    const bad=cats.filter(c=>!DATA[c].need.test(pur)&&!(c==='credentials'&&P&&POL.credentials.test(P)));
+    const hostOK=!!P&&(Pl.includes(g.host)||Pl.includes(lab)||/third.?part|service provider|our servers?|remote server/i.test(P)),miss=P?pc.filter(c=>!POL[c].test(P)):[];
+    const fmt=c=>c+(g.kinds[c]&&g.kinds[c].size?' ('+[...g.kinds[c]].join(', ')+')':'')+(g.own.has(c)?' [created in the extension]':''),pl=preciseOf(g.fields),cov0=new Set(pl.map(x=>x.split(' (')[0])),CL={'prompts & messages':'user prompt / typed text','user input':'user prompt / typed text',cookies:'session ID / cookie','auth tokens':'auth token','browsing URLs':'page URL','page content':'page content'},data=[...pl,...pc.filter(c=>!(CL[c]&&cov0.has(CL[c]))&&!(pl.length&&c==='credentials')).map(fmt)].join('; ');
+    const disc=local?'Local — exempt':!P?'No policy':hostOK&&!miss.length?'Yes':hostOK?'Partly':'No';
+    const need=local?'—':pc.length?(bad.length?'No: '+bad.join(', '):'Yes'+(ownC.length?' (account created in the extension)':'')):NETHINT.test(pur)?'Unclear':'No: no online feature described';
+    rows.push({host:g.host,local,method:g.method,count:g.n,cats:pc,data,disc,need,where:g.where,fields:[...g.fields].slice(0,8),code:g.snips[0]?g.snips[0].lines.map(l=>l.t).join('\n').slice(0,260):''});
+    if(local||(g.method==='GET'&&!cats.length))continue;
+    const theft=cats.filter(c=>g.cap.has(c)&&TC[c]&&!(P&&POL[c].test(P)));
+    const notReq=need.startsWith('No'),sev=theft.length?'critical':notReq?(bad.some(c=>SENS.includes(c))?'critical':'high'):!P?'high':disc==='Yes'?null:'medium';
+    if(!sev)continue;
+    const why=[theft.length?`The code reads ${theft.join(', ')} from the page, request headers or cookie jar and sends it to ${g.host}. Neither the privacy policy nor the description discloses this, so it is information theft.`:'',!P?'No privacy policy was supplied, yet this call sends data off the device.':'',P&&!hostOK?`The policy neither names ${g.host} nor says data goes to third-party or remote servers.`:'',miss.length?`The policy does not describe the data being sent: ${miss.join(', ')}.`:'',notReq?`Not required for the stated functionality${bad.length?' ('+bad.join(', ')+')':''}: the description does not explain why this data leaves the device. Collection must be limited to what the single purpose needs.`:''].filter(Boolean).join(' ');
+    findings.push(mk({cat:theft.length?'mal':'udp',sev,conf:g.host==='unknown'?'medium':theft.length?'high':(notReq&&!hasDesc)?'medium':'high',rule:theft.length?'exfil':'outbound',cls:theft.length?TC[theft[0]]:'',policy:theft.length?'Malware: information theft':notReq?'User Data policy: data not required for functionality':'User Data policy: undisclosed data transmission',title:`${g.method} to ${g.host==='unknown'?'an unresolved host':g.host} sends ${data||'unspecified data'}`,why,file:g.file,line:g.line,count:g.n,snips:g.snips}));
+  }
+  if(P&&rows.some(r=>!r.local)&&/(?:do not|don't|never)\s+(?:collect|transmit|share|sell|send)/i.test(P))findings.push(mk({cat:'udp',sev:'high',conf:'medium',policy:'User Data policy: misleading statement',title:'Policy denies collection but the code transmits data externally',why:'The policy says data is not collected or shared, while POST/WebSocket calls to external hosts exist (see the outbound table).',file:'privacy policy'}));
+  return {rows,findings,cov:names.map(n=>({n,size:files[n].length,scanned:okT.test(n)&&files[n].length<=8e6,calls:cnt[n]||0}))};
+}
+
+/* ── on-device Gemini: triage the evidence, never invent findings ── */
+async function aiTriage(ctx,F){
+  const api=self.LanguageModel||(self.ai&&self.ai.languageModel);if(!api)return null;
+  const fb=FB.get(),fp=Object.keys(fb).filter(k=>fb[k].down>fb[k].up&&k[0]!=='_').slice(0,5);
+  const all=[...F].filter(f=>!f.unconfirmed).sort((a,b)=>(b.cat==='mal')-(a.cat==='mal')||SEV[b.sev]-SEV[a.sev]).slice(0,12);
+  const sys=AI_SYS+' Classes: Information Theft, Adware, Browser Hijacking, Bots, Other. Normal behavior for the stated purpose is not malware: keyboard shortcuts, screenshots in a screenshot tool, notifications in a reminder tool, a proxy in a VPN, minified or bundled code.';
+  const res={triage:[]};
+  for(let i=0;i<all.length;i+=4){
+    const top=all.slice(i,i+4).map(f=>({id:f.id,type:f.rule||f.policy,sev:f.sev,conf:f.conf,file:f.file,code:(f.snips[0]?f.snips[0].lines.map(l=>l.t).join('\n'):f.why).slice(0,180)}));
+    const prompt=`Extension: ${ctx.name}\nPurpose: ${ctx.purpose.slice(0,300)}\nPrivacy policy: ${ctx.priv?ctx.priv.slice(0,250):'none supplied'}\nReviewers marked these rules inaccurate: ${fp.join(', ')||'none'}\nFindings: ${JSON.stringify(top)}\nDecide for each finding: confirmed, likely_false_positive (normal for the purpose, disclosed, local or merely suspicious) or needs_human. Then say whether the extension as a whole is malware. Reply with JSON only: {"summary":"two sentences","purpose_match":"yes|partial|no","malware_verdict":"yes|no|unsure","class":"","triage":[{"id":"F1","verdict":"confirmed|likely_false_positive|needs_human","reason":"one sentence"}]}`;
+    try{let q;try{q=await api.create({initialPrompts:[{role:'system',content:sys}],expectedOutputs:[{type:'text',languages:['en']}]})}catch{q=await api.create({systemPrompt:sys})}
+      const t=await q.prompt(prompt);q.destroy&&q.destroy();const j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));let tr=j.triage;
+      if(tr&&!Array.isArray(tr)&&typeof tr==='object')tr=Object.entries(tr).map(([id,v])=>v&&typeof v==='object'?{id,...v}:{id,verdict:String(v)});
+      res.triage.push(...(Array.isArray(tr)?tr.filter(x=>x&&typeof x==='object'):[]));
+      if(i===0){res.summary=j.summary;res.purpose_match=j.purpose_match;res.malware_verdict=j.malware_verdict;res.class=j.class}
+    }catch(e){if(i===0)return{error:String(e.message||e)};break}}
+  return res}
+async function aiObf(ctx,files,F){
+  const api=self.LanguageModel||(self.ai&&self.ai.languageModel),rows=OBF_ROWS.filter(r=>r.verdict!=='Not obfuscated').slice(0,3);if(!api||!rows.length)return;
+  const items=rows.map(r=>({file:r.file,found:r.techs.join(', '),evidence:((F.find(f=>f.rule==='obfmulti'&&f.file===r.file)||{snips:[]}).snips.map(x=>x.lines.map(l=>l.t).join(' ')).join(' | ')).slice(0,320)}));
+  try{let q;try{q=await api.create({initialPrompts:[{role:'system',content:AI_SYS}],expectedOutputs:[{type:'text',languages:['en']}]})}catch{q=await api.create({systemPrompt:AI_SYS})}
+    const t=await q.prompt(`Decide for each file whether it is obfuscated (deliberately hard to read: mangled _0x names, string-array rotation, encoded payload execution, code assembled from fragments) or only minified or bundled (short names, no line breaks) or normal.\n${JSON.stringify(items)}\nJSON only: {"files":[{"file":"","verdict":"obfuscated|minified|normal","reason":"one sentence"}]}`);q.destroy&&q.destroy();
+    const j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+    for(const a of (Array.isArray(j.files)?j.files:[])){if(!a||typeof a!=='object')continue;const r=OBF_ROWS.find(x=>x.file===a.file);if(!r)continue;r.ai={verdict:String(a.verdict||''),reason:String(a.reason||'')};
+      const f=F.find(x=>x.rule==='obfmulti'&&x.file===a.file);if(f){f.ai={v:r.ai.verdict,reason:r.ai.reason};if(r.ai.verdict!=='obfuscated'&&!r.strong)f.unconfirmed=true}}}catch{}}
+async function aiUdp(ctx,rows){
+  const api=self.LanguageModel||(self.ai&&self.ai.languageModel),ext=rows.filter(r=>!r.local).slice(0,5);if(!api||!ext.length)return;
+  try{let q;try{q=await api.create({initialPrompts:[{role:'system',content:AI_SYS}],expectedOutputs:[{type:'text',languages:['en']}]})}catch{q=await api.create({systemPrompt:AI_SYS})}
+    const t=await q.prompt(`Purpose: ${ctx.purpose.slice(0,250)}\nPrivacy policy: ${ctx.priv?ctx.priv.slice(0,200):'none'}\nCalls: ${JSON.stringify(ext.map((r,i)=>({id:i,host:r.host,method:r.method,fields:r.fields,code:r.code.slice(0,220)})))}\nFor each call say in plain words exactly what user data is sent (for example: the user's chat prompt and session cookie) and whether the stated purpose needs it. JSON only: {"items":[{"id":0,"data":"","needed":"yes|no|unclear","reason":"one sentence"}]}`);q.destroy&&q.destroy();
+    const j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+    for(const a of (Array.isArray(j.items)?j.items:[])){if(a&&typeof a==='object'&&ext[a.id])ext[a.id].ai={data:String(a.data||''),needed:String(a.needed||'unclear'),reason:String(a.reason||'')}}}catch{}}
+
+/* ── on-device Gemini audit of every package file (json, js, mjs, html, htm, css); findings must be quoted verbatim from the file ── */
+const AI_SYS='You are an expert Chrome Web Store extension auditor and malware analyst. Known abuse: info-stealers (credentials, cookies, emails, keystrokes, screenshots), affiliate and cookie hijacking, proxy or PAC traffic routing, data leaks and IP collection, email spyware, ad injection, search hijacking, CSP header stripping, remotely hosted code, delayed activation after install, and droppers. Judge only the code shown and never guess. Malware means egregious behavior: stealing credentials, cookies, tokens, payment or wallet data, search redirection, forced installs, bots, ad or payload injection, coin mining. Behavior disclosed in the description or privacy policy, or merely suspicious, is not malware. Reply with JSON only.';
+const AI_CAT={'remote-code':'rhc','obfuscation':'obf','affiliate-hijack':'spam','ad-injection':'spam','search-hijack':'spam','delayed-activation':'spam','data-leak':'udp'};
+const rxEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+async function aiAudit(ctx,files,F,prog){
+  const api=self.LanguageModel||(self.ai&&self.ai.languageModel);if(!api)return null;
+  const HOT=/chrome\.(?:cookies|webRequest|proxy|debugger|downloads|tabs\.(?:update|create|captureVisibleTab)|scripting|declarativeNetRequest|management|history)|document\.cookie|\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|\beval\s*\(|new\s+Function|\batob\s*\(|innerHTML|insertAdjacentHTML|importScripts|password|executeScript|redirectUrl|searchParams|FindProxyForURL|url\(\s*[\x22\x27]?https?:/g;
+  const D=Object.keys(files).filter(n=>/\.(?:m?js|cjs|jsx|tsx?|html?|json|css|svg)$/i.test(n)&&!/_locales/.test(n)).map(n=>{const c=files[n],w=[];let last=-1e9;
+    for(const m of c.matchAll(HOT)){if(m.index-last<450)continue;last=m.index;w.push(c.slice(Math.max(0,m.index-150),m.index+300).replace(/\s+/g,' '));if(w.length>=3)break}
+    return{n,hot:w.length,t:`### ${n}\n`+(c.length<=800?c.replace(/\s+/g,' '):w.length?w.join('\n…\n'):c.slice(0,250).replace(/\s+/g,' ')+' …')}}).sort((a,b)=>b.hot-a.hot);
+  let base;try{try{base=await api.create({initialPrompts:[{role:'system',content:AI_SYS}],expectedOutputs:[{type:'text',languages:['en']}]})}catch{base=await api.create({systemPrompt:AI_SYS})}}catch(e){return{error:String(e.message||e)}}
+  const B=Math.max(1500,Math.min(4500,Math.floor((base.inputQuota||6000)*2)-1800)),bt=[];let cur=[],len=0;
+  for(const d of D){if(len+d.t.length>B&&cur.length){bt.push(cur);cur=[];len=0}cur.push(d);len+=d.t.length}
+  if(cur.length)bt.push(cur);
+  const out=[],todo=bt.slice(0,10);let reviewed=0,errors=0;
+  for(let i=0;i<todo.length;i++){prog&&prog(i+1,todo.length);
+    try{const s=base.clone?await base.clone():base;
+      const t=await s.prompt(`Audit these files of "${ctx.name}" (purpose: ${ctx.purpose.slice(0,200)}). Report only real malicious or policy-violating behavior. Copy a verbatim code excerpt of at most 120 characters as evidence. JSON only: {"findings":[{"file":"","type":"info-stealer|cookie-theft|credential-exfil|token-exfil|bot|forced-install|search-redirect|keylogger|screen-capture|affiliate-hijack|ad-injection|search-hijack|header-stripping|proxy-botnet|dropper|remote-code|email-spyware|delayed-activation|data-leak|obfuscation|other","severity":"high|medium|low","evidence":"","reason":"one sentence"}]}. If clean reply {"findings":[]}.\n\n`+todo[i].map(d=>d.t).join('\n\n'));
+      s!==base&&s.destroy&&s.destroy();reviewed+=todo[i].length;
+      const j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+      for(const f of (Array.isArray(j.findings)?j.findings:[])){if(!f||typeof f!=='object')continue;const code=files[f.file],ev=String(f.evidence||'').trim();if(!code||ev.length<12)continue;
+        const m=new RegExp(ev.split(/\s+/).map(rxEsc).join('\\s+')).exec(code);if(!m)continue;
+        const line=snip(code,m.index,0).line;if(F.some(x=>x.file===f.file&&x.line===line)||out.some(x=>x.file===f.file&&x.line===line))continue;
+        out.push(mk({cat:AI_CAT[f.type]||'mal',sev:f.severity==='low'?'low':f.severity==='medium'?'medium':'high',conf:'medium',rule:'ai',policy:'On-device Gemini audit: '+f.type,title:'Gemini: '+String(f.reason||f.type).slice(0,90),why:`${f.reason||''} Found by Gemini and verified to exist in this file; confirm manually.`,file:f.file,line,snips:[mkSnip(`${f.file}:${line}`,code,m.index,m[0].length)],ai:{v:'AI-detected',reason:f.type}}))}
+    }catch{errors++}}
+  base.destroy&&base.destroy();return{findings:out,reviewed,total:D.length,errors};
+}
+
+function hijackChecks(m,mtext,mpath,ctx){
+  const out=[],P=ctx.purpose,at=k=>{const i=mtext.indexOf('"'+k+'"');return i<0?[]:[mkSnip(mpath,mtext,i,k.length+2)]};
+  const add=(key,label,re,hi)=>{const said=re.test(P);out.push(mk({cat:'mal',sev:said?'low':hi,conf:P.length>60?'high':'medium',policy:'Malware: browser hijacking (settings override)',title:label+(said?' (mentioned in the description)':' without disclosure in the description'),why:said?'The extension changes this browser setting and the description mentions it. Confirm there is clear user consent and that it serves the single purpose.':'The extension takes over this browser setting but the description never says so. Settings changes must be clearly disclosed.',file:mpath,snips:at(key)}))};
+  const o=m.chrome_settings_overrides||{},u=m.chrome_url_overrides||{};
+  if(o.search_provider)add('search_provider','Changes the default search engine',/search/i,'critical');
+  if(o.homepage)add('homepage','Changes the browser homepage',/home ?page|start ?page/i,'high');
+  if(o.startup_pages)add('startup_pages','Changes the startup pages',/startup|start ?page|home ?page/i,'high');
+  for(const k of ['newtab','history','bookmarks'])if(u[k])add(k,'Replaces the '+(k==='newtab'?'new tab':k)+' page',k==='newtab'?/new ?tab|dashboard|start ?page/i:new RegExp(k,'i'),'high');
+  return out;
+}
+async function aiHijack(ctx,files,m,F){
+  const api=self.LanguageModel||(self.ai&&self.ai.languageModel);if(!api)return null;
+  const HJ=/search_provider|startup_pages|homepage|chrome_url_overrides|chrome\.search|tabs\.(?:update|onUpdated|onCreated)|onBeforeRequest|declarativeNetRequest|redirect|searchParams|google\.[a-z.]+\/search|bing\.com|yahoo\.com|duckduckgo|chrome\.proxy|browserSettings/g,w=[];
+  for(const [n,c] of Object.entries(files)){if(!/\.(?:m?js|cjs|jsx|tsx?|html?|json|css|svg)$/i.test(n))continue;let last=-1e9,k=0;
+    for(const x of c.matchAll(HJ)){if(x.index-last<350)continue;last=x.index;w.push(`### ${n}\n`+c.slice(Math.max(0,x.index-120),x.index+230).replace(/\s+/g,' '));if(++k>=2)break}}
+  let s;try{try{s=await api.create({initialPrompts:[{role:'system',content:AI_SYS}],expectedOutputs:[{type:'text',languages:['en']}]})}catch{s=await api.create({systemPrompt:AI_SYS})}
+    const body=w.join('\n').slice(0,Math.max(900,Math.min(2600,Math.floor((s.inputQuota||6000)*2)-1800)));
+    const t=await s.prompt(`Browser hijacking review of "${ctx.name}". Store description: ${ctx.purpose.slice(0,300)}\nManifest overrides: ${JSON.stringify({chrome_settings_overrides:m.chrome_settings_overrides,chrome_url_overrides:m.chrome_url_overrides})}\nCode excerpts:\n${body}\nDoes this extension hijack the browser (changes the search engine, homepage or new tab, redirects searches or navigation, routes traffic through a proxy)? For each case say whether the description discloses it. Copy verbatim evidence of at most 120 characters. JSON only: {"verdict":"none|suspected|likely","items":[{"file":"","evidence":"","reason":"one sentence","disclosed":true}]}`);
+    s.destroy&&s.destroy();const j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)),out=[];
+    for(const f of (Array.isArray(j.items)?j.items:[])){if(!f||typeof f!=='object')continue;const code=files[f.file],ev=String(f.evidence||'').trim();if(!code||ev.length<12)continue;
+      const mm=new RegExp(ev.split(/\s+/).map(rxEsc).join('\\s+')).exec(code);if(!mm||F.some(x=>x.file===f.file&&x.line===snip(code,mm.index,0).line))continue;
+      out.push(mk({cat:'mal',sev:f.disclosed===false?'high':'low',conf:'medium',rule:'ai',policy:'On-device Gemini audit: browser hijacking',title:'Gemini: '+String(f.reason||'possible browser hijacking').slice(0,90),why:`${f.reason||''} Found by Gemini and verified to exist in this file; confirm manually.`,file:f.file,line:snip(code,mm.index,0).line,snips:[mkSnip(`${f.file}:${snip(code,mm.index,0).line}`,code,mm.index,mm[0].length)],ai:{v:'AI-detected',reason:f.disclosed===false?'not disclosed':'disclosed'}}))}
+    return{findings:out,verdict:j.verdict||'none'}}catch(e){return{error:String(e.message||e)}}
+}
+
+/* ── impersonation, phishing, spam, unused permissions ── */
+const BRAND=/metamask|coinbase|phantom|trust\s?wallet|binance|ledger|trezor|exodus|rabby|uniswap|zoogvpn|nordvpn|expressvpn|surfshark|proton\s?vpn/i;
+const SUSH=/bit\.ly|tinyurl|ngrok|pastebin|herokuapp|\.(?:xyz|top|pw|tk|cc)(?:[\/:?#'"`\s]|$)/i;
+const LANGX=/getUILanguage|navigator\.language|@@ui_locale/;
+const UP={tabs:/\b(?:tab|tabs|t|activeTab|currentTab|curTab|tabInfo|changeInfo)(?:\[\d+\])?\??\.(?:url|pendingUrl|title|favIconUrl)\b|tabs\.query\s*\(\s*\{[^}]*\burl\s*:/,clipboardRead:/clipboard\.readText|clipboardData|execCommand\(\s*['"]paste/,clipboardWrite:/clipboard\.writeText|clipboardData|execCommand\(\s*['"]copy/,geolocation:/geolocation/,nativeMessaging:/connectNative|sendNativeMessage/,declarativeNetRequestWithHostAccess:/declarativeNetRequest/,declarativeNetRequestFeedback:/declarativeNetRequest/,webRequestBlocking:/webRequest/,webRequestAuthProvider:/webRequest/};
+const NOCHK=new Set(['activeTab','unlimitedStorage','favicon','background','declarativeNetRequest']);
+const HEAVY=new Set(['cookies','history','clipboardRead','debugger','proxy','webRequest','webRequestBlocking','nativeMessaging','management','browsingData','desktopCapture','tabCapture','pageCapture','tabs']);
+function locNames(files,m){const k=/^__MSG_(.+)__$/.exec(m.name||''),keys=k?[k[1]]:['extName','appName','name','extensionName'],out=[];
+  for(const [n,c] of Object.entries(files)){const L=/_locales[\/]([^\/]+)[\/]messages\.json$/.exec(n);if(!L)continue;
+    try{const j=JSON.parse(c.replace(/^\uFEFF/,''));for(const key of keys){const e=Object.entries(j).find(([a])=>a.toLowerCase()===key.toLowerCase());if(e&&e[1]&&e[1].message)out.push({loc:L[1],file:n,msg:e[1].message})}}catch{}}
+  return out}
+function extra(files,m,mtext,mpath,ctx){
+  const out=[],names=locNames(files,m),en=names.find(x=>/^en/i.test(x.loc))||names[0],dn=/^__MSG_/.test(m.name||'')?(en?en.msg:''):(m.name||'');
+  const sn=x=>{const c=files[x.file],i=Math.max(0,c.indexOf(x.msg.slice(0,20)));return mkSnip(`${x.file} (${x.loc})`,c,i,Math.min(x.msg.length,60))};
+  const mp=(k)=>{const i=mtext.indexOf(k);return i<0?[]:[mkSnip(mpath,mtext,i,k.length)]};
+  const brandDef=BRAND.test(dn+' '+(m.description||'')),brandLoc=names.filter(x=>BRAND.test(x.msg)&&!BRAND.test(dn)),stuff=names.filter(x=>x.msg.length>75||(x.msg.match(/[,|·•–—]/g)||[]).length>=4);
+  if(brandDef)out.push(mk({cat:'imp',sev:'high',conf:'medium',policy:'Impersonation / copycat',title:`Name or description uses a well-known brand: ${(BRAND.exec(dn+' '+m.description)||[''])[0]}`,why:'Confirm the publisher is the official owner of this brand. Reusing a wallet/VPN brand name, icon or media misleads users.',file:mpath,snips:mp('"name"')}));
+  if(brandLoc.length)out.push(mk({cat:'imp',sev:'high',conf:'medium',policy:'Impersonation: localized title',title:`Localized titles impersonate a brand (${brandLoc.map(x=>x.loc).slice(0,6).join(', ')})`,why:'The default title is unbranded, but other locales carry a well-known wallet/VPN brand name.',file:brandLoc[0].file,count:brandLoc.length,snips:brandLoc.slice(0,2).map(sn)}));
+  if(stuff.length)out.push(mk({cat:'imp',sev:'medium',conf:'medium',policy:'Keyword stuffing',title:`Overlong / keyword-packed localized titles (${stuff.map(x=>x.loc).slice(0,6).join(', ')})`,why:'Titles over 75 characters or packed with separators and keywords are keyword stuffing.',file:stuff[0].file,count:stuff.length,snips:stuff.slice(0,2).map(sn)}));
+  const crypto=brandDef||names.some(x=>BRAND.test(x.msg))||/wallet|seed phrase|airdrop|\bswap\b/i.test(ctx.purpose);
+  for(const [name,code] of Object.entries(files)){
+    if(!/\.(?:m?js|html?)$/.test(name)||code.length>8e6||/vendor|node_modules|\.min\./i.test(name))continue;
+    const nav=/(?:tabs\.(?:create|update)|window\.open|location\.(?:href|assign|replace))[^;]{0,200}?https?:\/\/[^\s'"`]+/g;
+    for(const x of code.matchAll(nav)){const u=/https?:\/\/[^\s'"`]+/.exec(x[0])[0],lang=LANGX.test(code.slice(Math.max(0,x.index-600),x.index+300));
+      if(crypto&&SUSH.test(u)){out.push(mk({cat:'mal',sev:'critical',conf:'medium',policy:'Malware: crypto phishing',title:`Crypto-branded extension navigates to suspicious domain${lang?' depending on browser language':''}`,why:'A wallet-themed extension that sends users to a free-TLD/tunnel domain is a known crypto-phishing pattern.',file:name,line:snip(code,x.index,0).line,snips:[mkSnip(name,code,x.index,x[0].length)]}));break}
+      if(lang&&!/chrome:|localhost/.test(u)){out.push(mk({cat:'spam',sev:'high',conf:'medium',policy:'Spam: locale-gated redirect',title:'Opens an external site depending on browser language',why:'Behavior that changes by UI language and sends users to external domains hides spam or phishing from English-language reviewers.',file:name,line:snip(code,x.index,0).line,snips:[mkSnip(name,code,x.index,x[0].length)]}));break}}
+    if(/\bfetch\s*\(/.test(code)&&/alarms\.create|setInterval/.test(code)&&/tabs\.(?:update|create)|windows\.create|location\.(?:href|assign|replace)/.test(code)&&/redirect|\.url\b|\.link\b|config/i.test(code)){const i=code.search(/\bfetch\s*\(/);
+      out.push(mk({cat:'spam',sev:'high',conf:'low',policy:'Spam: remote-config redirect (verify)',title:'Periodically fetches remote config and navigates tabs',why:'Fetching a server-controlled config on a timer and then opening or redirecting pages lets the developer push users to arbitrary URLs after review.',file:name,line:snip(code,i,0).line,snips:[mkSnip(name,code,i,6)]}))}}
+  /* MSAP: permission declared, never used in code */
+  const code=ctx.all,seen=new Set();
+  for(const p of [...(m.permissions||[]),...(m.optional_permissions||[])]){
+    if(p.includes('://')||p.includes('.')||p==='<all_urls>'||NOCHK.has(p)||seen.has(p))continue;seen.add(p);
+    const re=UP[p]||new RegExp('(?:chrome|browser)\\.'+p+'\\b');if(re.test(code))continue;
+    out.push(mk({cat:'perm',sev:HEAVY.has(p)?'high':'medium',conf:'medium',policy:'MSAP / least privilege: unused permission',title:`Permission “${p}” declared but never used in code`,why:'The manifest requests this permission but no corresponding API or property appears anywhere in the package. Remove it.',file:mpath,snips:mp(`"${p}"`)}))}
+  return out}
+
+/* ── Obfuscation-multiple: merge strong obfuscation hits into one finding instead of many noisy ones ── */
+const OTECH={b64eval:['encoded execution',3],packer:['packer',3],jsfuck:['symbol encoding',3],strrot:['string-array rotation',3],codebuild:['executable code building',3],xor:['XOR / custom encoding',3],hexid:['_0x identifier mangling',2],hexprop:['hex property names',2],strlookup:['string-lookup wrapper',2],hexesc:['hex escape strings',1],split:['split-string code building',1],dbg:['anti-debug statements',1],blob:['large encoded blob',1]};
+let OBF_ROWS=[];
+/* one verdict per file: strong technique (3) alone, or two moderate ones, = obfuscated. Minified code with weak signals is NOT obfuscation. */
+function obfConsolidate(F,files){
+  const by={};for(const f of F)if(f.cat==='obf'&&f.file&&f.rule)(by[f.file]=by[f.file]||[]).push(f);
+  const rest=F.filter(f=>!(f.cat==='obf'&&f.file&&f.rule)),rows=[],add=[];
+  for(const [file,list] of Object.entries(by)){
+    const seen=new Map();for(const f of list){const t=OTECH[f.rule];if(t&&!seen.has(t[0]))seen.set(t[0],{w:t[1],f})}
+    const techs=[...seen.entries()],score=techs.reduce((a,[,v])=>a+v.w,0),strong=techs.some(([,v])=>v.w===3),c=files[file]||'',min=c.length>2000&&c.length/(c.split('\n').length)>300;
+    const verdict=score>=3?'Obfuscated':score===2?'Suspicious':'Not obfuscated';
+    rows.push({file,verdict,techs:techs.map(([k])=>k),strong,min});
+    if(verdict==='Not obfuscated')continue;
+    const snips=techs.map(([,v])=>v.f.snips[0]).filter(Boolean).slice(0,3);
+    add.push(mk({cat:'obf',sev:verdict==='Obfuscated'?(strong?'critical':'high'):'medium',conf:verdict==='Obfuscated'?'high':'medium',unconfirmed:verdict==='Suspicious',rule:'obfmulti',policy:'Obfuscation: '+(techs.length>1?'multiple techniques':techs[0][0]),title:(verdict==='Obfuscated'?'Obfuscated code in ':'Possible obfuscation in ')+file,why:'Techniques found: '+techs.map(([k])=>k).join('; ')+'. '+(verdict==='Obfuscated'?'Deliberately hard-to-read code hides behavior from reviewers and is prohibited regardless of intent.':'Only one moderate indicator was found, which is not enough to call the file obfuscated. Minified code alone is allowed.'),file,line:snips[0]&&snips[0].line,count:list.reduce((n,f)=>n+f.count,0),snips}))}
+  OBF_ROWS=rows;return rest.concat(add)}
+
+/* ── UI ── */
+let file=null,gem=false;
+(async()=>{const b=$('badge');try{const api=self.LanguageModel||(self.ai&&self.ai.languageModel);if(api){const a=api.availability?await api.availability():(await api.capabilities()).available;if(a&&a!=='unavailable'&&a!=='no'){gem=true;b.textContent='Gemini on-device ready';b.className='pill on';return}}}catch{}
+  b.textContent='Gemini unavailable — static engine only';b.title='Enable chrome://flags/#prompt-api-for-gemini-nano and relaunch'})();
+const dz=$('dz'),show=id=>['up','an','rp'].forEach(x=>$(x).classList.toggle('hide',x!==id));
+dz.onclick=()=>$('fi').click();dz.onkeydown=e=>{if(e.key==='Enter')$('fi').click()};
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('ov')};dz.ondragleave=()=>dz.classList.remove('ov');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('ov');pick(e.dataTransfer.files[0])};$('fi').onchange=e=>pick(e.target.files[0]);
+function pick(f){if(!f)return;if(!/\.(crx|zip)$/i.test(f.name)){$('err').textContent='Choose a .crx or .zip file.';$('err').classList.remove('hide');return}
+  $('err').classList.add('hide');file=f;$('fn').textContent=`${f.name} — ${(f.size/1048576).toFixed(2)} MB`;$('go').disabled=false}
+$('go').onclick=run;
+const STEPS=['Unpack package','Scan code for malware, RHC and obfuscation','Check manifest, permissions and privacy policy','Triage evidence with on-device Gemini','Build report'];
+const step=n=>{$('steps').innerHTML=STEPS.map((s,i)=>`<div class="st ${i<n?'ok':i===n?'on':''}">${i<n?'✓':i===n?'…':'○'} ${s}</div>`).join('')};
+const tick=()=>new Promise(r=>setTimeout(r,60));
+
+async function run(){
+  show('an');step(0);await tick();FID=0;
+  try{
+    let buf=await file.arrayBuffer();const u=new Uint8Array(buf);
+    if(u[0]===67&&u[1]===114&&u[2]===50&&u[3]===52){let i=12+new DataView(buf).getUint32(8,true);if(u[i]!==80){for(i=0;i<u.length-3&&!(u[i]===80&&u[i+1]===75&&u[i+2]===3&&u[i+3]===4);i++);}buf=buf.slice(i)}
+    const zip=await JSZip.loadAsync(buf),files={},paths=[];
+    for(const [n,e] of Object.entries(zip.files)){if(e.dir)continue;paths.push(n);if(/\.(m?js|cjs|jsx|tsx?|json|html?|css|svg)$/i.test(n)){try{files[n]=await e.async('string')}catch{}}}
+    const cands=Object.keys(files).filter(n=>/(^|\/)manifest\.json$/.test(n)&&!/node_modules|_locales/.test(n)).map(n=>{try{const j=JSON.parse(files[n].replace(/^\uFEFF/,'').replace(/^[ \t]*\/\/.*$/gm,''));return j&&j.manifest_version?{n,j,d:n.split('/').length}:null}catch{return null}}).filter(Boolean);
+    if(!cands.length)throw new Error('No manifest.json with a manifest_version was found. The archive starts with: '+paths.slice(0,5).join(', ')+'. Upload the packed extension (.crx or .zip).');
+    const fx=c=>/gecko|firefox|applications/i.test(c.n+JSON.stringify(c.j.browser_specific_settings||c.j.applications||''));
+    cands.sort((a,b)=>a.d-b.d||fx(a)-fx(b));
+    const mpath=cands[0].n,m=cands[0].j,mtext=files[mpath].replace(/^\uFEFF/,'');
+    const first=paths[0].split('/')[0],topDir=paths.every(p=>p.includes('/')&&p.split('/')[0]===first)?first+'/':'';
+    let notice='';
+    if(mpath!=='manifest.json')notice=`Analyzed ${mpath}`+(cands.length>1?` (ignored ${cands.slice(1).map(c=>c.n).join(', ')})`:'')+(mpath.slice(0,-13)!==topDir?'. The manifest is not at the package root, so this looks like a source repository: every script and stylesheet in the archive was scanned. Upload the built package for the most precise review.':'.');
+    
+    const desc=$('desc').value.trim(),priv=$('priv').value.trim();
+    const all=Object.values(files).join('\n'),perms=new Set([...(m.permissions||[]),...(m.optional_permissions||[])]);
+    const domains=[...new Set((all.match(/https?:\/\/([\w-]+(?:\.[\w-]+)+)/g)||[]).map(u=>new URL(u).hostname))].filter(h=>!/^(www\.w3\.org|schemas\.|chrome\.google\.com|.*\.?(google|gstatic|googleapis|mozilla|github)\.(com|org)|.*\.?(example|localhost)$)/.test(h));
+    const sus=h=>/bit\.ly|tinyurl|ngrok|pastebin|raw\.githubusercontent|herokuapp|\.xyz$|\.top$|\.pw$|\.tk$|\.cc$|^\d+\.\d+\.\d+\.\d+$/.test(h);
+    const ctx={all,perms,priv,name:m.name||file.name,purpose:`${m.name||''} ${m.description||''} ${desc}`,sink:NET.test(all)&&domains.length>0};
+    step(1);await tick();let F=scan(files,ctx);F.push(...extra(files,m,mtext,mpath,ctx));F=obfConsolidate(F,files);
+    const ob=outbound(files,ctx),postHosts=new Set(ob.rows.map(r=>r.host));
+    domains.filter(h=>sus(h)&&!postHosts.has(h)).slice(0,3).forEach(h=>{const i=all.indexOf(h);F.push(mk({cat:'mal',sev:'medium',conf:'medium',policy:'Malware: suspicious endpoint',title:`Suspicious host: ${h}`,why:'Paste sites, tunnels, raw file hosts, free TLDs and bare IPs are typical command-and-control or payload hosts.',file:'(source)',snips:[mkSnip('first reference',all,i,h.length)]}))});
+    step(2);await tick();const mc=manifestChecks(m,mtext,ctx);mc.out.forEach(f=>{if(f.file==='manifest.json'){f.file=mpath;f.snips.forEach(s=>{if(s.label==='manifest.json')s.label=mpath})}});F.push(...mc.out,...ob.findings,...hijackChecks(m,mtext,mpath,ctx));
+    {const fb=FB.get();F.forEach(f=>{const x=fb[f.rule||f.policy];if(x&&x.down>=2&&x.down>x.up*2&&f.sev!=='critical')f.unconfirmed=true})}
+    step(3);await tick();let aud=null;
+    if(gem){aud=await aiAudit(ctx,files,F,(i,n)=>{const e=document.querySelectorAll('.st')[3];if(e)e.textContent=`… Gemini auditing batch ${i}/${n}`});if(aud&&aud.findings)F.push(...aud.findings)}
+    let hj=null;if(gem){hj=await aiHijack(ctx,files,m,F);if(hj&&hj.findings){F.push(...hj.findings);notice+=(notice?' ':'')+'Gemini browser-hijack check: '+hj.verdict+'.'}}
+    if(gem){await aiObf(ctx,files,F);await aiUdp(ctx,ob.rows)}
+    const ai=gem?await aiTriage(ctx,F):null;
+    if(ai&&Array.isArray(ai.triage))for(const t of ai.triage){const f=t&&F.find(x=>x.id===t.id);if(!f)continue;f.ai={v:t.verdict,reason:t.reason};if(t.verdict==='likely_false_positive'&&f.conf!=='high'&&f.sev!=='critical')f.dismissed=true}
+    step(4);await tick();
+    render({m,F,cov:ob.cov,rows:mc.rows,domains:domains.map(h=>[h,sus(h)]),ai,paths,ctx,notice:(notice?notice+' ':'')+'Files audited: '+['js','mjs','json','html','htm','css'].map(e=>e+' '+Object.keys(files).filter(n=>n.toLowerCase().endsWith('.'+e)).length).join(', ')+(aud?`. Gemini reviewed ${aud.reviewed} of ${aud.total} files${aud.errors?` (${aud.errors} batch errors)`:''}.`:'. Gemini unavailable, static scan only.'),ob:ob.rows,desc:!!desc,priv:!!priv});show('rp');
+  }catch(e){$('err').textContent='Audit failed: '+e.message;$('err').classList.remove('hide');show('up')}
+}
+
+/* risk-score banding: 70+ is flagged Highly Malicious regardless of which rule tipped it over */
+function scoreType(score){
+  if(score>=70)return['Highly Malicious','critical'];
+  if(score>=40)return['Malicious / High Risk','high'];
+  if(score>=20)return['Suspicious','medium'];
+  return['Low Risk','ok'];
+}
+function render(d){
+  const live=d.F.filter(f=>!f.dismissed&&!f.unconfirmed),score=Math.min(100,Math.round(live.reduce((s,f)=>s+SEV[f.sev]*CF[f.conf],0)));
+  const mal=live.some(f=>f.cat==='mal'&&f.sev==='critical'&&f.conf==='high'),hard=live.some(f=>f.sev==='critical'&&f.conf==='high'),rev=live.some(f=>f.sev==='critical'||f.sev==='high');
+  const v=mal?['Reject — malware indicators','critical']:hard||score>=60?['Reject — policy violation','critical']:rev||score>=20?['Manual review needed','medium']:['Approve — no violations found','ok'];
+  const st=scoreType(score);
+  const cnt=Object.fromEntries(ORD.map(s=>[s,live.filter(f=>f.sev===s).length])),tot=live.length||1;
+  const fh=f=>`<details class="f ${f.dismissed||f.unconfirmed?'dis':''}" style="--c:${COL[f.sev]}" ${f.sev==='critical'&&!f.dismissed?'open':''}><summary><b>${esc(f.title)}</b><span class="tag">${f.sev.toUpperCase()} · ${esc(f.policy)}</span>${f.cls||CLS[f.rule]?`<span class="tag" style="color:#5b667a">${esc(f.cls||CLS[f.rule])}</span>`:''}<span class="loc">${esc(f.file||'')}${f.line?':'+f.line:''}</span><span class="cf">${f.conf} confidence${f.count>1?` · ${f.count} matches`:''}${f.dismissed?' · dismissed by AI triage':''}${f.unconfirmed?' · POSSIBLE: reviewers marked this rule inaccurate':''}</span></summary><div class="fb"><p>${esc(f.why)}</p>${fbHtml(f)}${f.snips.map(s=>`<div class="cap">${esc(s.label)}</div><pre>${s.lines.map(l=>`<span class="${l.hit?'hit':''}"><u>${l.n}</u>${esc(l.t)}</span>`).join('')}</pre>`).join('')}${f.ai?`<p class="ai">On-device Gemini: <b>${esc(f.ai.v)}</b> — ${esc(f.ai.reason)}</p>`:''}</div></details>`;
+  const ICON={overview:'📊',mal:'🛑',rhc:'🌐',obf:'🧩',udp:'🕵️',perm:'🔑',spam:'📧',imp:'🎭',ip:'©️'};
+  const chk=Object.entries(CAT).map(([k,t])=>{const L=live.filter(f=>f.cat===k),top=ORD.find(s=>L.some(f=>f.sev===s));return`<div data-cat="${k}" style="--c:${top?COL[top]:COL.ok};cursor:pointer" title="View ${t} analysis"><b>${ICON[k]} ${t}</b><span>${top?top.toUpperCase()+' · '+L.length+' finding'+(L.length>1?'s':''):'No issues'}</span></div>`}).join('');
+  const obfT=OBF_ROWS.length?`<table><tr><th>File</th><th>Verdict</th><th>Techniques</th><th>Gemini</th></tr>${OBF_ROWS.map(r=>`<tr><td>${esc(r.file)}</td><td style="color:${r.verdict==='Obfuscated'?COL.critical:r.verdict==='Suspicious'?COL.medium:COL.ok};font-weight:700">${esc(r.verdict)}${r.min?' (minified)':''}</td><td>${esc(r.techs.join(', ')||'weak signals only, not obfuscation')}</td><td>${esc(r.ai?r.ai.verdict+': '+r.ai.reason:'n/a')}</td></tr>`).join('')}</table>`:'<div class="prose">No obfuscation indicators found. Minified code alone is allowed.</div>';
+  const covT=(d.cov||[]).length?`<div class="note" style="margin:0 0 8px;border:0;padding:0">${d.cov.filter(c=>c.scanned).length} of ${d.cov.length} text files were scanned for network calls and ${d.cov.reduce((a,c)=>a+c.calls,0)} call sites were found. Images, fonts and other binary assets are not analyzed.</div><table><tr><th>File</th><th>Size</th><th>Network scan</th><th>Call sites</th></tr>${d.cov.slice(0,60).map(c=>`<tr><td>${esc(c.n)}</td><td>${(c.size/1024).toFixed(1)} KB</td><td>${c.scanned?'Scanned':/\.(?:json|css)$/i.test(c.n)?'Data file (no code)':'Not scanned (type or size)'}</td><td>${c.calls}</td></tr>`).join('')}</table>${d.cov.length>60?`<p class="note">and ${d.cov.length-60} more files</p>`:''}`:'';
+  const obT=d.ob.length?`<table><tr><th>Destination</th><th>Call</th><th>Data sent</th><th>In privacy policy</th><th>Needed (info only)</th><th>Where</th><th>Gemini</th></tr>${d.ob.map(r=>`<tr><td>${esc(r.host)}</td><td>${esc(r.method)}${r.count>1?' ×'+r.count:''}</td><td>${esc(r.data||r.cats.join(', ')||'unspecified')}${r.fields&&r.fields.length?`<br><span style="color:#5b667a">fields: ${esc(r.fields.join(', '))}</span>`:''}</td><td style="color:${r.local||r.disc==='Yes'?COL.ok:COL.high};font-weight:700">${esc(r.disc)}</td><td style="color:${r.local||String(r.need).startsWith('Yes')?COL.ok:COL.high};font-weight:700">${esc(r.need)}</td><td style="font:12px ui-monospace,Consolas,monospace">${esc(r.where.slice(0,2).join(', '))}</td><td>${esc(r.ai?r.ai.data+' (needed: '+r.ai.needed+'). '+r.ai.reason:'n/a')}</td></tr>`).join('')}</table>`:'<div class="prose">No outbound network calls to external hosts (fetch, XHR, axios, jQuery, forms, WebSocket, beacons) were found.</div>';
+  const permT=`<table><tr><th>Permission</th><th>Status</th><th>Reasoning</th><th>Used in code?</th></tr>${d.rows.map(r=>`<tr><td>${esc(r[0])}</td><td style="color:${COL[r[1]]};font-weight:700">${r[1]==='ok'?'Justified':r[1].toUpperCase()}</td><td>${esc(r[2])}</td><td style="color:${r[3]?COL.ok:COL.high};font-weight:700">${r[3]?'Used':'Not used'}</td></tr>`).join('')||'<tr><td colspan=4>No API permissions declared.</td></tr>'}</table>`;
+  /* category panels: each tab shows ONLY its own findings, plus the one supporting table that actually belongs to it (obfuscation→obf, outbound data→udp, declared permissions→perm). Overview carries everything that is global, not category-specific. */
+  const panelExtra={obf:`<h3 class="subhead">Obfuscation analysis</h3>${obfT}`,
+    udp:`<h3 class="subhead">Outbound data transmission</h3><div class="note" style="margin:0 0 8px;border:0;padding:0">Calls that send data (POST, PUT, WebSocket, beacon, forms, or GET with data) are checked against the privacy policy and the stated purpose. Credentials typed into the extension’s own sign-up or login form are expected. Data captured from pages, cookies or headers and sent out without disclosure is reported as information theft. Local calls are ignored.</div>${obT}`,
+    perm:`<h3 class="subhead">Declared permissions</h3>${permT}`};
+  const catPanels=Object.entries(CAT).map(([k,t])=>{const L=d.F.filter(f=>f.cat===k).sort((a,b)=>SEV[b.sev]-SEV[a.sev]);
+    return `<div class="tabpanel" data-tab="${k}"><div class="panelhead"><h2>${ICON[k]} ${t}</h2><span class="sub">${L.length} active finding${L.length===1?'':'s'}</span></div>${L.length?L.map(fh).join(''):'<div class="prose">No findings in this category.</div>'}${panelExtra[k]||''}</div>`}).join('');
+  const overviewPanel=`<div class="tabpanel active" data-tab="overview">
+    ${d.ai&&d.ai.summary?`<h3 class="subhead">On-device Gemini assessment</h3><div class="prose">${esc(d.ai.summary)}\n\nPurpose match: <b>${esc(d.ai.purpose_match||'n/a')}</b> · Gemini malware verdict: <b>${esc(d.ai.malware_verdict||'n/a')}</b>${d.ai.class?' · '+esc(d.ai.class):''}${mal&&d.ai.malware_verdict==='no'?'\n\nGemini disagrees with the malware verdict. Review the evidence manually.':''}</div>`:d.ai&&d.ai.error?`<div class="note">Gemini triage failed (${esc(d.ai.error)}); results are from the static engine only.</div>`:''}
+    <h3 class="subhead">Policy areas at a glance <small style="font-weight:400;color:var(--mu);font-size:12px">(click a card to open that tab)</small></h3><div class="pol">${chk}</div>
+    <h3 class="subhead">File coverage</h3>${covT}
+    <h3 class="subhead">External hosts referenced</h3><table>${d.domains.map(x=>`<tr><td>${esc(x[0])}</td><td style="color:${x[1]?COL.high:'var(--mu)'}">${x[1]?'Suspicious host type':'Referenced in source'}</td></tr>`).join('')||'<tr><td>None found</td></tr>'}</table>
+  </div>`;
+  const tabbar=`<nav class="tabbar" id="tabbar"><button class="tabbtn active" data-tab="overview"><span class="ic">📊</span>Overview</button>${Object.entries(CAT).map(([k,t])=>{const n=d.F.filter(f=>f.cat===k).length,top=ORD.find(s=>live.some(f=>f.cat===k&&f.sev===s));return `<button class="tabbtn" data-tab="${k}" style="--c:${top?COL[top]:COL.ok}"><span class="ic">${ICON[k]}</span>${t}${n?`<span class="cnt">${n}</span>`:''}</button>`}).join('')}</nav>`;
+  $('rp').innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:12px"><button class="btn" onclick="show('up')">← New audit</button><span><button class="btn" id="ex">Export JSON</button> <button class="btn" onclick="print()">Print</button></span></div>
+  ${d.notice?`<div class="sub" style="margin:0 0 12px">${esc(d.notice)}</div>`:''}<div class="vd" style="--c:${COL[v[1]]}"><div class="vt">${v[0]} <span class="scorebadge" style="background:${COL[st[1]]}">${score}/100 · ${esc(st[0])}</span></div><div class="sub">${esc(d.m.name||'')} · Manifest v${d.m.manifest_version} · ${d.paths.length} files · risk score ${score}/100 · ${live.length} active finding${live.length===1?'':'s'}</div>
+  <div class="bar">${ORD.map(s=>`<i style="width:${cnt[s]/tot*100}%;background:${COL[s]}"></i>`).join('')}</div><div class="lg">${ORD.map(s=>`<span style="--c:${COL[s]}">${cnt[s]} ${s}</span>`).join('')}</div>
+  <p class="fbk">Is this verdict correct? <button class="btn" data-fb="up" data-r="_verdict">Yes</button><button class="btn" data-fb="down" data-r="_verdict">No</button></p><div class="note">Static analysis cannot prove an extension is safe: server-side behavior and heavily obfuscated logic can be missed. Treat a Reject as strong evidence to confirm against the snippets below, and treat Approve as “nothing found,” not a guarantee.${d.desc?'':' No store description was provided, so permission justification relies on the manifest text only.'}${d.priv?'':' No privacy policy was provided.'}</div></div>
+  ${tabbar}
+  ${overviewPanel}
+  ${catPanels}`;
+  $('ex').onclick=async()=>{const json=JSON.stringify({verdict:v[0],score,scoreType:st[0],findings:d.F.map(({snips,...f})=>({...f,evidence:snips}))},null,2);
+    let dl=null;try{dl=window.claude?await claude.use('downloads'):null}catch{}
+    if(dl){try{await dl.save({filename:'audit-report.json',data:json})}catch(e){if(e&&e.code!=='declined')alert('Export is unavailable in this view.')}return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download='audit-report.json';a.click()};
+  scrollTo(0,0);
+}
+</script></body></html>
